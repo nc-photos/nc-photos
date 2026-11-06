@@ -13,20 +13,20 @@ part 'db_util.g.dart';
 
 Future<CommonDatabase> openRawSqliteDbFromAsset() async {
   final dir = await _openDir();
-  final file = io.File(path_lib.join(dir.path, "cities_2.sqlite"));
+  final file = io.File(path_lib.join(dir.path, "cities_3.sqlite"));
   if (!await file.exists()) {
     // remove old dbs
     await _cleanUp();
     // copy file from assets
     final blob = await rootBundle.load(
-      "packages/np_geocoder/assets/cities_2.sqlite.zst",
+      "packages/np_geocoder/assets/cities_3.sqlite.zst",
     );
     final buffer = blob.buffer;
     final zstd = Zstandard();
     final decompressed = await zstd.decompress(
       buffer.asUint8List(blob.offsetInBytes, blob.lengthInBytes),
     );
-    final tempFile = io.File(path_lib.join(dir.path, "cities_2.sqlite.tmp"));
+    final tempFile = io.File(path_lib.join(dir.path, "cities_3.sqlite.tmp"));
     await tempFile.writeAsBytes(decompressed!, flush: true);
     await tempFile.rename(file.path);
   }

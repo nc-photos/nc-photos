@@ -986,15 +986,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.9.0"
-  kdtree:
-    dependency: transitive
-    description:
-      path: "."
-      ref: "0.2.0-nc-photos-1"
-      resolved-ref: ada59475a643f75ca45c2ec20d2f5348728756ea
-      url: "https://github.com/nc-photos/kd-tree-dart.git"
-    source: git
-    version: "0.2.0"
   kiwi:
     dependency: "direct main"
     description:

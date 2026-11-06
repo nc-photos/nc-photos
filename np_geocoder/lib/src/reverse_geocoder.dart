@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
 import 'package:copy_with/copy_with.dart';
 import 'package:flutter/foundation.dart';
-import 'package:kdtree/kdtree.dart';
 import 'package:logging/logging.dart';
 import 'package:np_common/localized_string.dart';
 import 'package:np_geocoder/src/db_util.dart';
@@ -78,45 +76,16 @@ class ReverseGeocoder {
     _log.info(
       "[call] latitude: ${latitude.toStringAsFixed(3)}, longitude: ${longitude.toStringAsFixed(3)}",
     );
-    final latitudeInt = (latitude * 10000).round();
-    final longitudeInt = (longitude * 10000).round();
-    final nearest = _searchTree.nearest({
-      "t": latitudeInt,
-      "g": longitudeInt,
-    }, 1).firstOrNull;
+    final nearest = _findNearest(latitude, longitude);
     if (nearest == null) {
       _log.info("[call] Nearest point not found");
       return null;
     }
-    final nearestLat = nearest[0]["t"];
-    final nearestLatF = nearestLat / 10000;
-    final nearestLng = nearest[0]["g"];
-    final nearestLngF = nearestLng / 10000;
-    _log.info("[call] Nearest point, (lat: $nearestLatF, lng: $nearestLngF)");
-    try {
-      final distance = _distanceInKm(
-        degToRad(latitude),
-        degToRad(longitude),
-        degToRad(nearestLatF),
-        degToRad(nearestLngF),
-      );
-      _log.info(
-        "[call] (lat: ${latitude.toStringAsFixed(3)}, lng: ${longitude.toStringAsFixed(3)}) <-> (lat: $nearestLatF, lng: $nearestLngF) = ${distance.toStringAsFixed(3)}km",
-      );
-      // a completely arbitrary threshold :)
-      if (distance > 10) {
-        _log.info("[call] Nearest point is too far away");
-        return null;
-      }
-    } catch (e, stackTrace) {
-      _log.severe("[call] Uncaught exception", e, stackTrace);
-    }
+    _log.info("[call] Nearest point: $nearest");
 
-    final data = _queryPoint(nearestLat, nearestLng);
+    final data = _queryPoint(nearest.point);
     if (data == null) {
-      _log.severe(
-        "[call] Row not found for point: latitude: $nearestLat, longitude: $nearestLng",
-      );
+      _log.severe("[call] Row not found for point: ${nearest.point}");
       return null;
     }
     _log.info("[call] Found: $data");
@@ -126,19 +95,58 @@ class ReverseGeocoder {
   Future<void> _doInit(FutureOr<CommonDatabase> Function() dbBuilder) async {
     final s = Stopwatch()..start();
     _db = await dbBuilder();
-    _searchTree = await _buildSearchTree(_db);
     _log.info("[_doInit] Elapsed time: ${s.elapsedMilliseconds}ms");
   }
 
-  ReverseGeocoderLocation? _queryPoint(int latitudeInt, int longitudeInt) {
+  ({_DbLatLng point, double distance})? _findNearest(
+    double latitude,
+    double longitude,
+  ) {
+    // 1 deg = 110.574 km, so 0.1 deg ~= 11.1km
+    const latDelta = 0.1;
+    final lngDelta = math.min(
+      latDelta / math.max(math.cos(degToRad(latitude)), 0.01),
+      180,
+    );
+    const sql = """
+      SELECT latitude, longitude
+      FROM cities
+      WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?;
+      """;
+    final rows = _db.select(sql, [
+      ((latitude - latDelta) * 10000).floor(),
+      ((latitude + latDelta) * 10000).ceil(),
+      ((longitude - lngDelta) * 10000).floor(),
+      ((longitude + lngDelta) * 10000).ceil(),
+    ]);
+    final latRad = degToRad(latitude);
+    final lngRad = degToRad(longitude);
+    ({_DbLatLng point, double distance})? best;
+    for (final r in rows) {
+      final point = _DbLatLng.fromRaw(r.columnAt(0), r.columnAt(1));
+      final distance = _distanceInKm(
+        latRad,
+        lngRad,
+        degToRad(point.latitude),
+        degToRad(point.longitude),
+      );
+      // a completely arbitrary threshold :)
+      if (distance <= 10 && (best == null || distance < best.distance)) {
+        best = (point: point, distance: distance);
+      }
+    }
+    return best;
+  }
+
+  ReverseGeocoderLocation? _queryPoint(_DbLatLng point) {
     const citySql = """
       SELECT cities.latitude, cities.longitude, cities.countryCode, cities.cityId, cities.admin1Id, cities.admin2Id
       FROM cities
       WHERE latitude = ? AND longitude = ?;
       """;
     final cityResult = _db.select(citySql, [
-      latitudeInt,
-      longitudeInt,
+      point.rawLatitude,
+      point.rawLongitude,
     ]).singleOrNull;
     if (cityResult == null) {
       return null;
@@ -199,30 +207,27 @@ class ReverseGeocoder {
 
   Future<void>? _initFuture;
   late final CommonDatabase _db;
-  late final KDTree _searchTree;
+}
+
+class _DbLatLng {
+  const _DbLatLng.fromRaw(this._latitude, this._longitude);
+
+  double get latitude => _latitude / 10000.0;
+  double get longitude => _longitude / 10000.0;
+
+  int get rawLatitude => _latitude;
+  int get rawLongitude => _longitude;
+
+  @override
+  String toString() =>
+      "(lat: ${latitude.toStringAsFixed(2)}, lng: ${longitude.toStringAsFixed(2)})";
+
+  final int _latitude;
+  final int _longitude;
 }
 
 Future<CommonDatabase> _openDatabase() async {
   return openRawSqliteDbFromAsset();
-}
-
-Future<KDTree> _buildSearchTree(CommonDatabase db) async {
-  final results = db.select("SELECT latitude, longitude FROM cities;");
-  final tree = await Isolate.run(() {
-    return KDTree(
-      results.map((e) => {"t": e.columnAt(0), "g": e.columnAt(1)}).toList(),
-      null,
-      ["t", "g"],
-    );
-  });
-  tree.metric = _kdTreeDistance;
-  return tree;
-}
-
-int _kdTreeDistance(Map a, Map b) {
-  return (math.pow((a["t"] as int) - (b["t"] as int), 2) +
-          math.pow((a["g"] as int) - (b["g"] as int), 2))
-      as int;
 }
 
 /// Calculate the distance in KM between two point
