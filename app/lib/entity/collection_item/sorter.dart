@@ -47,33 +47,14 @@ class CollectionTimeSorter implements CollectionSorter {
 
   @override
   List<CollectionItem> call(List<CollectionItem> items) {
-    DateTime? prevFileTime;
-    return items
-        .map((e) {
-          if (e is CollectionFileItem) {
-            // take the file time
-            prevFileTime = e.file.fdDateTime;
-          }
-          // for non file items, use the sibling file's time
-          return (dateTime: prevFileTime, item: e);
-        })
-        .stableSorted((x, y) {
-          if (x.dateTime == null && y.dateTime == null) {
-            return 0;
-          } else if (x.dateTime == null) {
-            return -1;
-          } else if (y.dateTime == null) {
-            return 1;
-          } else {
-            if (isAscending) {
-              return x.dateTime!.compareTo(y.dateTime!);
-            } else {
-              return y.dateTime!.compareTo(x.dateTime!);
-            }
-          }
-        })
-        .map((e) => e.item)
-        .toList();
+    return _sortCollectionItems(
+      items,
+      isAscending: isAscending,
+      keyOf: (e) => e.file.fdDateTime,
+      compare: (a, b) => a.compareTo(b),
+      secondaryKeyOf: (e) => e.file.filename,
+      secondaryCompare: compareNatural,
+    );
   }
 
   final bool isAscending;
@@ -85,33 +66,12 @@ class CollectionFilenameSorter implements CollectionSorter {
 
   @override
   List<CollectionItem> call(List<CollectionItem> items) {
-    String? prevFilename;
-    return items
-        .map((e) {
-          if (e is CollectionFileItem) {
-            // take the file name
-            prevFilename = e.file.filename;
-          }
-          // for non file items, use the sibling file's name
-          return (dateTime: prevFilename, item: e);
-        })
-        .stableSorted((x, y) {
-          if (x.dateTime == null && y.dateTime == null) {
-            return 0;
-          } else if (x.dateTime == null) {
-            return -1;
-          } else if (y.dateTime == null) {
-            return 1;
-          } else {
-            if (isAscending) {
-              return compareNatural(x.dateTime!, y.dateTime!);
-            } else {
-              return compareNatural(y.dateTime!, x.dateTime!);
-            }
-          }
-        })
-        .map((e) => e.item)
-        .toList();
+    return _sortCollectionItems(
+      items,
+      isAscending: isAscending,
+      keyOf: (e) => e.file.filename,
+      compare: compareNatural,
+    );
   }
 
   final bool isAscending;
@@ -142,4 +102,77 @@ class CollectionAlbumSortAdapter implements CollectionSorter {
   }
 
   final AlbumSortProvider sort;
+}
+
+List<CollectionItem> _sortCollectionItems<K, S>(
+  List<CollectionItem> items, {
+  required bool isAscending,
+  required K Function(CollectionFileItem e) keyOf,
+  required int Function(K a, K b) compare,
+  S Function(CollectionFileItem e)? secondaryKeyOf,
+  int Function(S a, S b)? secondaryCompare,
+}) {
+  final keys = List<K?>.filled(items.length, null);
+  final secondaryKeys = List<S?>.filled(items.length, null);
+  // a non file item takes the keys of the following file item
+  K? key;
+  S? secondaryKey;
+  for (var i = items.length - 1; i >= 0; --i) {
+    final item = items[i];
+    if (item is CollectionFileItem) {
+      key = keyOf(item);
+      if (secondaryKeyOf != null) {
+        secondaryKey = secondaryKeyOf(item);
+      }
+    }
+    keys[i] = key;
+    secondaryKeys[i] = secondaryKey;
+  }
+
+  return [
+        for (var i = 0; i < items.length; ++i)
+          (key: keys[i], secondaryKey: secondaryKeys[i], item: items[i]),
+      ]
+      .stableSorted((a, b) {
+        final aKey = a.key;
+        final bKey = b.key;
+        if (aKey == null && bKey == null) {
+          return 0;
+        } else if (aKey == null) {
+          // items w/o companion always stay at the end
+          return 1;
+        } else if (bKey == null) {
+          return -1;
+        }
+        final result = isAscending ? compare(aKey, bKey) : compare(bKey, aKey);
+        if (result != 0) {
+          return result;
+        }
+        final aSecondaryKey = a.secondaryKey;
+        final bSecondaryKey = b.secondaryKey;
+        if (secondaryCompare != null &&
+            aSecondaryKey != null &&
+            bSecondaryKey != null) {
+          final secondaryResult = isAscending
+              ? secondaryCompare(aSecondaryKey, bSecondaryKey)
+              : secondaryCompare(bSecondaryKey, aSecondaryKey);
+          if (secondaryResult != 0) {
+            return secondaryResult;
+          }
+        }
+        final aIsFile = a.item is CollectionFileItem;
+        final bIsFile = b.item is CollectionFileItem;
+        if (aIsFile == bIsFile) {
+          return 0;
+        }
+        // ascending puts the non file item above its companion, descending
+        // puts it below
+        if (!aIsFile) {
+          return isAscending ? -1 : 1;
+        } else {
+          return isAscending ? 1 : -1;
+        }
+      })
+      .map((e) => e.item)
+      .toList();
 }
