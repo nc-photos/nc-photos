@@ -455,14 +455,61 @@ class _Bloc extends Bloc<_Event, _State>
   void _onEditManualSort(_EditManualSort ev, Emitter<_State> emit) {
     _log.info(ev);
     assert(isCollectionCapabilityPermitted(CollectionCapability.manualSort));
+    final sort = state.editSort ?? state.collection.itemSort;
+    if (sort == CollectionItemSort.manual || _isFileOrderChanged(ev.sorted)) {
+      emit(
+        state.copyWith(
+          editSort: CollectionItemSort.manual,
+          editItems: ev.sorted
+              .whereType<_ActualItem>()
+              .map((e) => e.original)
+              .toList(),
+          editTransformedItems: ev.sorted,
+        ),
+      );
+      return;
+    }
+    // keep sort when moving non file items
+    final isDescending =
+        sort == CollectionItemSort.dateDescending ||
+        sort == CollectionItemSort.nameDescending;
+    final items = state.editItems ?? state.items;
+    // collection item id: non file items
+    final bindings = <Object, List<CollectionItem>>{};
+    final nonFileItemIds = <Object>{};
+    var pendingItems = <CollectionItem>[];
+    _FileItem? prevFile;
+    for (final item in ev.sorted) {
+      if (item is _FileItem) {
+        if (pendingItems.isNotEmpty) {
+          bindings.putIfAbsent(item.original.id, () => []).addAll(pendingItems);
+          pendingItems = [];
+        }
+        prevFile = item;
+      } else if (item is _ActualItem) {
+        nonFileItemIds.add(item.original.id);
+        if (isDescending && prevFile != null) {
+          bindings
+              .putIfAbsent(prevFile.original.id, () => [])
+              .add(item.original);
+        } else {
+          pendingItems.add(item.original);
+        }
+      }
+    }
+    final result = <CollectionItem>[
+      for (final e in items)
+        if (!nonFileItemIds.contains(e.id)) ...[...?bindings.remove(e.id), e],
+      ...bindings.values.expand((e) => e),
+      ...pendingItems,
+    ];
+    if (_isSameItemOrder(result, items)) {
+      return;
+    }
     emit(
       state.copyWith(
-        editSort: CollectionItemSort.manual,
-        editItems: ev.sorted
-            .whereType<_ActualItem>()
-            .map((e) => e.original)
-            .toList(),
-        editTransformedItems: ev.sorted,
+        editItems: result,
+        editTransformedItems: _transformItems(result, sort).transformed,
       ),
     );
   }
@@ -894,6 +941,26 @@ class _Bloc extends Bloc<_Event, _State>
     if (cover != state.cover) {
       emit(state.copyWith(cover: cover));
     }
+  }
+
+  bool _isFileOrderChanged(List<_Item> sorted) {
+    return !const IterableEquality<_FileItem>().equals(
+      sorted.whereType<_FileItem>(),
+      (state.editTransformedItems ?? state.transformedItems)
+          .whereType<_FileItem>(),
+    );
+  }
+
+  bool _isSameItemOrder(List<CollectionItem> a, List<CollectionItem> b) {
+    if (a.length != b.length) {
+      return false;
+    }
+    for (var i = 0; i < a.length; ++i) {
+      if (!identical(a[i], b[i])) {
+        return false;
+      }
+    }
+    return true;
   }
 
   final DiContainer _c;
