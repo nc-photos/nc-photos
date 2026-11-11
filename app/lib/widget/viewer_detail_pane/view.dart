@@ -192,9 +192,8 @@ class _ButtonBarState extends State<_ButtonBar> {
 
   Future<void> _onAddToAlbumPressed(BuildContext context) {
     final f = context.state.file;
-    if (!AnyFileWorkerFactory.capability(
-      f,
-    ).isPermitted(AnyFileCapability.collection)) {
+    if (!AnyFileWorkerFactory.capability(f)
+        .isPermitted(AnyFileCapability.collection)) {
       throw UnsupportedError("File not supported");
     }
     // TODO move this away

@@ -315,9 +315,8 @@ class FilesController {
         }
         return value.copyWith(data: next);
       });
-      errorBuilder(
-        failures,
-      )?.let((e) => _dataErrorStreamController.add(ExceptionEvent(e)));
+      errorBuilder(failures)
+          ?.let((e) => _dataErrorStreamController.add(ExceptionEvent(e)));
     }
 
     // TODO query outdated
@@ -642,9 +641,9 @@ class FilesController {
       account: account.toDb(),
       includeRelativeRoots: account.roots
           .map(
-            (e) => File(
-              path: file_util.unstripPath(account, e),
-            ).strippedPathWithEmpty,
+            (e) =>
+                File(path: file_util.unstripPath(account, e))
+                    .strippedPathWithEmpty,
           )
           .toList(),
       includeRelativeDirs: [accountPrefController.shareFolderValue],

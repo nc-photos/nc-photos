@@ -28,9 +28,9 @@ class ImageLocationNpDbDataSource implements ImageLocationDataSource {
       timeRange: timeRange,
       includeRelativeRoots: account.roots
           .map(
-            (e) => File(
-              path: file_util.unstripPath(account, e),
-            ).strippedPathWithEmpty,
+            (e) =>
+                File(path: file_util.unstripPath(account, e))
+                    .strippedPathWithEmpty,
           )
           .toList(),
       excludeRelativeRoots: [remote_storage_util.remoteStorageDirRelativePath],

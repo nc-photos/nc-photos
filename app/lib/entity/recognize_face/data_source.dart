@@ -28,9 +28,11 @@ class RecognizeFaceRemoteDataSource implements RecognizeFaceDataSource {
   }) async {
     _log.info("[getFaces] account: ${account.userId}");
     final response = await _callRecognizeApi(
-      (apiKey) => ApiUtil.fromAccount(
-        account,
-      ).recognize(account.userId.raw, apiKey: apiKey).faces().propfind(),
+      (apiKey) =>
+          ApiUtil.fromAccount(account)
+              .recognize(account.userId.raw, apiKey: apiKey)
+              .faces()
+              .propfind(),
       shouldUseApiKey: shouldUseApiKey,
       account: account,
     );
@@ -57,21 +59,22 @@ class RecognizeFaceRemoteDataSource implements RecognizeFaceDataSource {
   }) async {
     _log.info("[getItems] account: ${account.userId}, face: ${face.label}");
     final response = await _callRecognizeApi(
-      (apiKey) => ApiUtil.fromAccount(account)
-          .recognize(account.userId.raw, apiKey: apiKey)
-          .face(face.label)
-          .propfind(
-            getcontentlength: 1,
-            getcontenttype: 1,
-            getetag: 1,
-            getlastmodified: 1,
-            faceDetections: 1,
-            fileMetadataSize: 1,
-            hasPreview: 1,
-            realpath: 1,
-            favorite: 1,
-            fileid: 1,
-          ),
+      (apiKey) =>
+          ApiUtil.fromAccount(account)
+              .recognize(account.userId.raw, apiKey: apiKey)
+              .face(face.label)
+              .propfind(
+                getcontentlength: 1,
+                getcontenttype: 1,
+                getetag: 1,
+                getlastmodified: 1,
+                faceDetections: 1,
+                fileMetadataSize: 1,
+                hasPreview: 1,
+                realpath: 1,
+                favorite: 1,
+                fileid: 1,
+              ),
       shouldUseApiKey: shouldUseApiKey,
       account: account,
     );

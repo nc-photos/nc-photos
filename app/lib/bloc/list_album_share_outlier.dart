@@ -182,9 +182,8 @@ class ListAlbumShareOutlierBloc
             .toList();
         if (ev.album.albumFile!.ownerId != ev.account.userId) {
           // add owner if the album is not owned by this account
-          final ownerSharee = (await ListSharee(_c.shareeRepo)(
-            ev.account,
-          )).firstWhere((s) => s.shareWith == ev.album.albumFile!.ownerId);
+          final ownerSharee = (await ListSharee(_c.shareeRepo)(ev.account))
+              .firstWhere((s) => s.shareWith == ev.album.albumFile!.ownerId);
           temp.add(
             AlbumShare(
               userId: ownerSharee.shareWith,
@@ -283,9 +282,9 @@ class ListAlbumShareOutlierBloc
     List<Object> errors,
   ) async {
     final products = <ListAlbumShareOutlierItem>[];
-    final fileItems = AlbumStaticProvider.of(
-      album,
-    ).items.whereType<AlbumFileItem>().toList();
+    final fileItems = AlbumStaticProvider.of(album).items
+        .whereType<AlbumFileItem>()
+        .toList();
     for (final fi in fileItems) {
       try {
         (await _processSingleFileItem(

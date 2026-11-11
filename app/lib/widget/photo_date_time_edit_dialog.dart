@@ -99,9 +99,8 @@ class _WrappedPhotoDateTimeEditDialog extends StatelessWidget {
                 },
                 child: _TextInputBox(
                   text: Text(
-                    DateFormat.jm(
-                      Localizations.localeOf(context).languageCode,
-                    ).format(displayDt),
+                    DateFormat.jm(Localizations.localeOf(context).languageCode)
+                        .format(displayDt),
                   ),
                 ),
               );

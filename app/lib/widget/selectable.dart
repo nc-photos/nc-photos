@@ -43,9 +43,8 @@ class Selectable extends StatelessWidget {
                   side: BorderSide(
                     color: isSelected
                         ? Theme.of(context).colorScheme.secondaryContainer
-                        : Theme.of(
-                            context,
-                          ).colorScheme.secondaryContainer.withValues(alpha: 0),
+                        : Theme.of(context).colorScheme.secondaryContainer
+                              .withValues(alpha: 0),
                     width: isSelected ? 4 : 0,
                   ),
                   curve: Curves.easeInOut,

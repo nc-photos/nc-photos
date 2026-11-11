@@ -26,9 +26,8 @@ class AddSelectionToCollectionHandler {
     VoidCallback? clearSelection,
   }) async {
     try {
-      final collection = await Navigator.of(
-        context,
-      ).pushNamed<Collection>(CollectionPicker.routeName);
+      final collection = await Navigator.of(context)
+          .pushNamed<Collection>(CollectionPicker.routeName);
       if (collection == null) {
         return;
       }

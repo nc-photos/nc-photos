@@ -1165,9 +1165,8 @@ extension SqliteDbFileExtension on SqliteDb {
         if (rowId != null) {
           // shared file that exists in other accounts
         } else {
-          final dbFile = await into(
-            files,
-          ).insertReturning(f.file.copyWith(server: Value(account.server)));
+          final dbFile = await into(files)
+              .insertReturning(f.file.copyWith(server: Value(account.server)));
           rowId = dbFile.rowId;
         }
         final sqlAccountFile = await into(accountFiles).insertReturning(
@@ -1188,9 +1187,8 @@ extension SqliteDbFileExtension on SqliteDb {
         }
         if (f.imageLocationIds != null) {
           for (final e in f.imageLocationIds!) {
-            await into(
-              imageLocationIds,
-            ).insert(e.copyWith(accountFile: Value(sqlAccountFile.rowId)));
+            await into(imageLocationIds)
+                .insert(e.copyWith(accountFile: Value(sqlAccountFile.rowId)));
           }
         }
         if (f.imageLocationNames != null) {

@@ -35,18 +35,22 @@ class ShareRemoteDataSource implements ShareDataSource {
   @override
   listDir(Account account, File dir) async {
     _log.info("[listDir] ${dir.path}");
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).ocs().filesSharing().shares().get(path: dir.strippedPath, subfiles: true);
+    final response = await ApiUtil.fromAccount(account)
+        .ocs()
+        .filesSharing()
+        .shares()
+        .get(path: dir.strippedPath, subfiles: true);
     return _onListResult(response);
   }
 
   @override
   listAll(Account account) async {
     _log.info("[listAll] $account");
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).ocs().filesSharing().shares().get();
+    final response = await ApiUtil.fromAccount(account)
+        .ocs()
+        .filesSharing()
+        .shares()
+        .get();
     return _onListResult(response);
   }
 
@@ -64,9 +68,11 @@ class ShareRemoteDataSource implements ShareDataSource {
   @override
   reverseListAll(Account account) async {
     _log.info("[reverseListAll] $account");
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).ocs().filesSharing().shares().get(sharedWithMe: true);
+    final response = await ApiUtil.fromAccount(account)
+        .ocs()
+        .filesSharing()
+        .shares()
+        .get(sharedWithMe: true);
     return _onListResult(response);
   }
 
@@ -131,9 +137,11 @@ class ShareRemoteDataSource implements ShareDataSource {
   @override
   delete(Account account, Share share) async {
     _log.info("[delete] $share");
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).ocs().filesSharing().share(share.id).delete();
+    final response = await ApiUtil.fromAccount(account)
+        .ocs()
+        .filesSharing()
+        .share(share.id)
+        .delete();
     if (!response.isGood) {
       _log.severe("[delete] Failed requesting server: $response");
       throw ApiException(

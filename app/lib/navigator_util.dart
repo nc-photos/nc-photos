@@ -5,7 +5,7 @@ part 'navigator_util.g.dart';
 
 @toString
 class InterruptPageRoute {
-  const InterruptPageRoute({required this.name, required this. arguments});
+  const InterruptPageRoute({required this.name, required this.arguments});
 
   @override
   String toString() => _$toString();

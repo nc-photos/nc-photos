@@ -139,15 +139,15 @@ class _VideoPlayerViewState extends State<_VideoPlayerView>
                                     vertical: 8,
                                   ),
                                   colors: VideoProgressColors(
-                                    backgroundColor: Theme.of(
-                                      context,
-                                    ).colorScheme.surface,
-                                    bufferedColor: Theme.of(
-                                      context,
-                                    ).colorScheme.surfaceContainerHighest,
-                                    playedColor: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
+                                    backgroundColor: Theme.of(context)
+                                        .colorScheme
+                                        .surface,
+                                    bufferedColor: Theme.of(context)
+                                        .colorScheme
+                                        .surfaceContainerHighest,
+                                    playedColor: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
                                   ),
                                 ),
                               ),

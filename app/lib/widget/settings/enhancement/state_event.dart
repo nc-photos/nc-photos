@@ -3,10 +3,7 @@ part of '../enhancement_settings.dart';
 @genCopyWith
 @toString
 class _State {
-  const _State({
-    required this.isSaveEditResultToServer,
-    this.error,
-  });
+  const _State({required this.isSaveEditResultToServer, this.error});
 
   @override
   String toString() => _$toString();

@@ -87,13 +87,15 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupAddFilesWorker(),
-      const (CollectionMemoryProvider) => const CollectionMemoryAddFilesWorker(),
+      const (CollectionMemoryProvider) =>
+        const CollectionMemoryAddFilesWorker(),
       const (CollectionNcAlbumProvider) => CollectionNcAlbumAddFilesWorker(
         c,
         account,
         collection,
       ),
-      const (CollectionPersonProvider) => const CollectionPersonAddFilesWorker(),
+      const (CollectionPersonProvider) =>
+        const CollectionPersonAddFilesWorker(),
       const (CollectionTagProvider) => const CollectionTagAddFilesWorker(),
       _ => throw UnsupportedError(
         "Unknown type: ${collection.contentProvider.runtimeType}",
@@ -135,7 +137,8 @@ abstract interface class CollectionWorkerFactory {
     Collection collection,
   ) {
     return switch (collection.contentProvider.runtimeType) {
-      const (CollectionAdHocProvider) => const CollectionAdHocRemoveItemsWorker(),
+      const (CollectionAdHocProvider) =>
+        const CollectionAdHocRemoveItemsWorker(),
       const (CollectionAlbumProvider) => CollectionAlbumRemoveItemsWorker(
         c,
         account,
@@ -143,13 +146,15 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupRemoveItemsWorker(),
-      const (CollectionMemoryProvider) => const CollectionMemoryRemoveItemsWorker(),
+      const (CollectionMemoryProvider) =>
+        const CollectionMemoryRemoveItemsWorker(),
       const (CollectionNcAlbumProvider) => CollectionNcAlbumRemoveItemsWorker(
         c,
         account,
         collection,
       ),
-      const (CollectionPersonProvider) => const CollectionPersonRemoveItemsWorker(),
+      const (CollectionPersonProvider) =>
+        const CollectionPersonRemoveItemsWorker(),
       const (CollectionTagProvider) => const CollectionTagRemoveItemsWorker(),
       _ => throw UnsupportedError(
         "Unknown type: ${collection.contentProvider.runtimeType}",
@@ -196,7 +201,8 @@ abstract interface class CollectionWorkerFactory {
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupUnshareWorker(),
       const (CollectionMemoryProvider) => const CollectionMemoryUnshareWorker(),
-      const (CollectionNcAlbumProvider) => const CollectionNcAlbumUnshareWorker(),
+      const (CollectionNcAlbumProvider) =>
+        const CollectionNcAlbumUnshareWorker(),
       const (CollectionPersonProvider) => const CollectionPersonUnshareWorker(),
       const (CollectionTagProvider) => const CollectionTagUnshareWorker(),
       _ => throw UnsupportedError(
@@ -213,11 +219,8 @@ abstract interface class CollectionWorkerFactory {
     return switch (collection.contentProvider.runtimeType) {
       const (CollectionAdHocProvider) =>
         const CollectionAdHocImportPendingSharedWorker(),
-      const (CollectionAlbumProvider) => CollectionAlbumImportPendingSharedWorker(
-        c,
-        account,
-        collection,
-      ),
+      const (CollectionAlbumProvider) =>
+        CollectionAlbumImportPendingSharedWorker(c, account, collection),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupImportPendingSharedWorker(),
       const (CollectionMemoryProvider) =>
@@ -226,7 +229,8 @@ abstract interface class CollectionWorkerFactory {
         const CollectionNcAlbumImportPendingSharedWorker(),
       const (CollectionPersonProvider) =>
         const CollectionPersonImportPendingSharedWorker(),
-      const (CollectionTagProvider) => const CollectionTagImportPendingSharedWorker(),
+      const (CollectionTagProvider) =>
+        const CollectionTagImportPendingSharedWorker(),
       _ => throw UnsupportedError(
         "Unknown type: ${collection.contentProvider.runtimeType}",
       ),
@@ -239,7 +243,8 @@ abstract interface class CollectionWorkerFactory {
     Collection collection,
   ) {
     return switch (collection.contentProvider.runtimeType) {
-      const (CollectionAdHocProvider) => const CollectionAdHocAdaptToNewItemWorker(),
+      const (CollectionAdHocProvider) =>
+        const CollectionAdHocAdaptToNewItemWorker(),
       const (CollectionAlbumProvider) => CollectionAlbumAdaptToNewItemWorker(
         collection,
       ),
@@ -251,7 +256,8 @@ abstract interface class CollectionWorkerFactory {
         const CollectionNcAlbumAdaptToNewItemWorker(),
       const (CollectionPersonProvider) =>
         const CollectionPersonAdaptToNewItemWorker(),
-      const (CollectionTagProvider) => const CollectionTagAdaptToNewItemWorker(),
+      const (CollectionTagProvider) =>
+        const CollectionTagAdaptToNewItemWorker(),
       _ => throw UnsupportedError(
         "Unknown type: ${collection.contentProvider.runtimeType}",
       ),
@@ -264,7 +270,8 @@ abstract interface class CollectionWorkerFactory {
     Collection collection,
   ) {
     return switch (collection.contentProvider.runtimeType) {
-      const (CollectionAdHocProvider) => const CollectionAdHocIsItemRemovableWorker(),
+      const (CollectionAdHocProvider) =>
+        const CollectionAdHocIsItemRemovableWorker(),
       const (CollectionAlbumProvider) => CollectionAlbumIsItemRemovableWorker(
         account,
         collection,
@@ -277,7 +284,8 @@ abstract interface class CollectionWorkerFactory {
         const CollectionNcAlbumIsItemRemovableWorker(),
       const (CollectionPersonProvider) =>
         const CollectionPersonIsItemRemovableWorker(),
-      const (CollectionTagProvider) => const CollectionTagIsItemRemovableWorker(),
+      const (CollectionTagProvider) =>
+        const CollectionTagIsItemRemovableWorker(),
       _ => throw UnsupportedError(
         "Unknown type: ${collection.contentProvider.runtimeType}",
       ),
@@ -290,7 +298,8 @@ abstract interface class CollectionWorkerFactory {
     Collection collection,
   ) {
     return switch (collection.contentProvider.runtimeType) {
-      const (CollectionAdHocProvider) => const CollectionAdHocIsItemDeletableWorker(),
+      const (CollectionAdHocProvider) =>
+        const CollectionAdHocIsItemDeletableWorker(),
       const (CollectionAlbumProvider) => CollectionAlbumIsItemDeletableWorker(
         account,
         collection,
@@ -303,7 +312,8 @@ abstract interface class CollectionWorkerFactory {
         const CollectionNcAlbumIsItemDeletableWorker(),
       const (CollectionPersonProvider) =>
         const CollectionPersonIsItemDeletableWorker(),
-      const (CollectionTagProvider) => const CollectionTagIsItemDeletableWorker(),
+      const (CollectionTagProvider) =>
+        const CollectionTagIsItemDeletableWorker(),
       _ => throw UnsupportedError(
         "Unknown type: ${collection.contentProvider.runtimeType}",
       ),
@@ -344,7 +354,9 @@ abstract interface class CollectionWorkerFactory {
     Collection collection,
   ) {
     return switch (collection.contentProvider.runtimeType) {
-      const (CollectionAdHocProvider) => CollectionAdHocIsPermittedWorker(collection),
+      const (CollectionAdHocProvider) => CollectionAdHocIsPermittedWorker(
+        collection,
+      ),
       const (CollectionAlbumProvider) => CollectionAlbumIsPermittedWorker(
         account,
         collection,
@@ -360,7 +372,9 @@ abstract interface class CollectionWorkerFactory {
       const (CollectionPersonProvider) => CollectionPersonIsPermittedWorker(
         collection,
       ),
-      const (CollectionTagProvider) => CollectionTagIsPermittedWorker(collection),
+      const (CollectionTagProvider) => CollectionTagIsPermittedWorker(
+        collection,
+      ),
       _ => throw UnsupportedError(
         "Unknown type: ${collection.contentProvider.runtimeType}",
       ),
@@ -373,16 +387,19 @@ abstract interface class CollectionWorkerFactory {
     Collection collection,
   ) {
     return switch (collection.contentProvider.runtimeType) {
-      const (CollectionAdHocProvider) => const CollectionAdHocIsManualCoverWorker(),
+      const (CollectionAdHocProvider) =>
+        const CollectionAdHocIsManualCoverWorker(),
       const (CollectionAlbumProvider) => CollectionAlbumIsManualCoverWorker(
         collection,
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupIsManualCoverWorker(),
-      const (CollectionMemoryProvider) => const CollectionMemoryIsManualCoverWorker(),
+      const (CollectionMemoryProvider) =>
+        const CollectionMemoryIsManualCoverWorker(),
       const (CollectionNcAlbumProvider) =>
         const CollectionNcAlbumIsManualCoverWorker(),
-      const (CollectionPersonProvider) => const CollectionPersonIsManualCoverWorker(),
+      const (CollectionPersonProvider) =>
+        const CollectionPersonIsManualCoverWorker(),
       const (CollectionTagProvider) => const CollectionTagIsManualCoverWorker(),
       _ => throw UnsupportedError(
         "Unknown type: ${collection.contentProvider.runtimeType}",
@@ -396,7 +413,8 @@ abstract interface class CollectionWorkerFactory {
     Collection collection,
   ) {
     return switch (collection.contentProvider.runtimeType) {
-      const (CollectionAdHocProvider) => const CollectionAdHocUpdatePostLoadWorker(),
+      const (CollectionAdHocProvider) =>
+        const CollectionAdHocUpdatePostLoadWorker(),
       const (CollectionAlbumProvider) => CollectionAlbumUpdatePostLoadWorker(
         c,
         account,
@@ -410,7 +428,8 @@ abstract interface class CollectionWorkerFactory {
         const CollectionNcAlbumUpdatePostLoadWorker(),
       const (CollectionPersonProvider) =>
         const CollectionPersonUpdatePostLoadWorker(),
-      const (CollectionTagProvider) => const CollectionTagUpdatePostLoadWorker(),
+      const (CollectionTagProvider) =>
+        const CollectionTagUpdatePostLoadWorker(),
       _ => throw UnsupportedError(
         "Unknown type: ${collection.contentProvider.runtimeType}",
       ),

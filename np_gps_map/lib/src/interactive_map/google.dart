@@ -7,11 +7,10 @@ import 'package:np_common/object_util.dart';
 import 'package:np_gps_map/src/interactive_map.dart';
 import 'package:np_gps_map/src/type.dart' as type;
 
-typedef GoogleClusterBuilder =
-    FutureOr<BitmapDescriptor> Function(
-      BuildContext context,
-      List<DataPoint> dataPoints,
-    );
+typedef GoogleClusterBuilder = FutureOr<BitmapDescriptor> Function(
+  BuildContext context,
+  List<DataPoint> dataPoints,
+);
 
 class GoogleInteractiveMap extends StatefulWidget {
   const GoogleInteractiveMap({

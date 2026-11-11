@@ -158,16 +158,14 @@ class _MultiSelectDirItem extends StatelessWidget {
       switch (pickState) {
         case _PickState.picked:
           iconData = Icons.check_box;
-          iconColor = CheckboxTheme.of(
-            context,
-          ).fillColor!.resolve({WidgetState.selected});
+          iconColor = CheckboxTheme.of(context).fillColor!
+              .resolve({WidgetState.selected});
           break;
 
         case _PickState.childPicked:
           iconData = Icons.indeterminate_check_box;
-          iconColor = CheckboxTheme.of(
-            context,
-          ).fillColor!.resolve({WidgetState.selected});
+          iconColor = CheckboxTheme.of(context).fillColor!
+              .resolve({WidgetState.selected});
           break;
 
         case _PickState.notPicked:

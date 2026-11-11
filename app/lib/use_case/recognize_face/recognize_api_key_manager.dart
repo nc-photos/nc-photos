@@ -50,9 +50,11 @@ class RecognizeApiKeyManager {
         }
         // only continue if previous call failed
       }
-      final response = await ApiUtil.fromAccount(
-        account,
-      ).ocs().ncPhotosServer().recognizeApiKey().get();
+      final response = await ApiUtil.fromAccount(account)
+          .ocs()
+          .ncPhotosServer()
+          .recognizeApiKey()
+          .get();
       if (!response.isGood) {
         _log.severe("[renewKey] Failed requesting server: $response");
         if (response.statusCode == 501) {

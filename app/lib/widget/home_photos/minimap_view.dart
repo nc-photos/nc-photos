@@ -58,9 +58,9 @@ class _MinimapView extends StatelessWidget {
                                 foreground: Paint()
                                   ..style = PaintingStyle.stroke
                                   ..strokeWidth = 4
-                                  ..color = Theme.of(
-                                    context,
-                                  ).colorScheme.surface,
+                                  ..color = Theme.of(context)
+                                      .colorScheme
+                                      .surface,
                               ),
                             ),
                           ),

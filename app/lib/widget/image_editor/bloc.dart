@@ -572,9 +572,8 @@ class _IeBloc extends Bloc<_Event, _State> with BlocLogger {
             "edited_${clock.now().millisecondsSinceEpoch / 1000}";
         final path =
             "${pathlib.dirname(remoteFile.fdPath)}/${pathlib.basenameWithoutExtension(remoteFile.fdPath)}_$fileSuffix.jpg";
-        await PutFileBinary(
-          fileRepo,
-        ).call(account, path, await jpegFile.readAsBytes());
+        await PutFileBinary(fileRepo)
+            .call(account, path, await jpegFile.readAsBytes());
         return;
       } catch (e, stackTrace) {
         _log.severe(

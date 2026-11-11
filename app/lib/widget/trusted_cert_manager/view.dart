@@ -94,9 +94,8 @@ class _ItemView extends StatelessWidget {
               const Icon(Icons.timer_outlined, size: 16),
               const SizedBox(width: 4),
               Text(
-                DateFormat.yMMMd(
-                  Localizations.localeOf(context).languageCode,
-                ).format(cert.endValidity.toLocal()),
+                DateFormat.yMMMd(Localizations.localeOf(context).languageCode)
+                    .format(cert.endValidity.toLocal()),
               ),
             ],
           ),

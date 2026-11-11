@@ -346,30 +346,30 @@ class _Bloc extends Bloc<_Event, _State>
   void _onSelectedItemsUpdated(_SelectedItemsUpdated ev, _Emitter emit) {
     _log.info(ev);
     final canArchive = state.selectedItems.whereType<_FileItem>().any(
-      (e) => AnyFileWorkerFactory.capability(
-        e.file,
-      ).isPermitted(AnyFileCapability.archive),
+      (e) =>
+          AnyFileWorkerFactory.capability(e.file)
+              .isPermitted(AnyFileCapability.archive),
     );
     final canDownload = state.selectedItems.whereType<_FileItem>().any(
-      (e) => AnyFileWorkerFactory.capability(
-        e.file,
-      ).isPermitted(AnyFileCapability.download),
+      (e) =>
+          AnyFileWorkerFactory.capability(e.file)
+              .isPermitted(AnyFileCapability.download),
     );
     final canDelete = state.selectedItems.whereType<_FileItem>().any(
-      (e) => AnyFileWorkerFactory.capability(
-        e.file,
-      ).isPermitted(AnyFileCapability.delete),
+      (e) =>
+          AnyFileWorkerFactory.capability(e.file)
+              .isPermitted(AnyFileCapability.delete),
     );
     // TODO let collection to make this decision
     final canAddToCollection = state.selectedItems.whereType<_FileItem>().any(
-      (e) => AnyFileWorkerFactory.capability(
-        e.file,
-      ).isPermitted(AnyFileCapability.collection),
+      (e) =>
+          AnyFileWorkerFactory.capability(e.file)
+              .isPermitted(AnyFileCapability.collection),
     );
     final canUpload = state.selectedItems.whereType<_FileItem>().any(
-      (e) => AnyFileWorkerFactory.capability(
-        e.file,
-      ).isPermitted(AnyFileCapability.upload),
+      (e) =>
+          AnyFileWorkerFactory.capability(e.file)
+              .isPermitted(AnyFileCapability.upload),
     );
     if (state.selectedCanArchive != canArchive ||
         state.selectedCanDownload != canDownload ||
@@ -707,9 +707,9 @@ class _Bloc extends Bloc<_Event, _State>
       radius: prefController.memoriesRangeValue,
       includeRelativeRoots: account.roots
           .map(
-            (e) => File(
-              path: file_util.unstripPath(account, e),
-            ).strippedPathWithEmpty,
+            (e) =>
+                File(path: file_util.unstripPath(account, e))
+                    .strippedPathWithEmpty,
           )
           .toList(),
       excludeRelativeRoots: [remote_storage_util.remoteStorageDirRelativePath],

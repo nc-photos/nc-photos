@@ -29,15 +29,15 @@ class _State {
     required Account account,
     required Set<_ProviderOption> supportedProviders,
   }) {
-    final prevType = AccountPref.of(account).getLastNewCollectionType()?.run((
-      t,
-    ) {
-      try {
-        return _ProviderOption.values[t];
-      } catch (_) {
-        return null;
-      }
-    });
+    final prevType = AccountPref.of(account)
+        .getLastNewCollectionType()
+        ?.run((t) {
+          try {
+            return _ProviderOption.values[t];
+          } catch (_) {
+            return null;
+          }
+        });
     var provider = prevType ?? _ProviderOption.ncAlbum;
     if (!supportedProviders.contains(provider)) {
       provider = _ProviderOption.appAlbum;

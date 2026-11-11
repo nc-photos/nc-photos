@@ -22,9 +22,8 @@ class UpdateAlbumWithActualItems {
     Album album,
     List<AlbumItem> items,
   ) async {
-    final sortedItems = const AlbumTimeSortProvider(
-      isAscending: false,
-    ).sort(items);
+    final sortedItems = const AlbumTimeSortProvider(isAscending: false)
+        .sort(items);
 
     bool shouldUpdate = false;
     final albumUpdatedCover = UpdateAutoAlbumCover().updateWithSortedItems(

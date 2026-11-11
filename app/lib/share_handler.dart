@@ -105,9 +105,8 @@ class ShareHandler {
 
   Future<void> _shareAsPreview(Account account, List<File> files) async {
     assert(getRawPlatform() == NpPlatform.android);
-    final results = await InternalDownloadHandler(
-      account,
-    ).downloadPreviews(context, files);
+    final results = await InternalDownloadHandler(account)
+        .downloadPreviews(context, files);
     final share = AndroidFileShare(
       results.entries
           .map(
@@ -120,9 +119,8 @@ class ShareHandler {
 
   Future<void> _shareAsFile(Account account, List<File> files) async {
     assert(getRawPlatform() == NpPlatform.android);
-    final results = await InternalDownloadHandler(
-      account,
-    ).downloadFiles(context, files);
+    final results = await InternalDownloadHandler(account)
+        .downloadFiles(context, files);
     if (results.isEmpty) {
       return;
     }
@@ -186,9 +184,8 @@ class ShareHandler {
   ) async {
     final shareRepo = ShareRepo(ShareRemoteDataSource());
     try {
-      final share = await CreateLinkShare(
-        shareRepo,
-      ).fromFile(account, file, password: password);
+      final share = await CreateLinkShare(shareRepo)
+          .fromFile(account, file, password: password);
       await Clipboard.setData(ClipboardData(text: share.url!));
       SnackBarManager().showSnackBar(
         SnackBar(

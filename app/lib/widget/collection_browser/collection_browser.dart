@@ -276,9 +276,8 @@ class _ThemedBodyState extends State<_ThemedBody>
                   final result = await showDialog<String>(
                     context: context,
                     builder: (context) => SimpleInputDialog(
-                      buttonText: MaterialLocalizations.of(
-                        context,
-                      ).saveButtonLabel,
+                      buttonText: MaterialLocalizations.of(context)
+                          .saveButtonLabel,
                     ),
                   );
                   if (result == null) {
@@ -330,9 +329,8 @@ class _ThemedBodyState extends State<_ThemedBody>
                   final result = await showDialog<String>(
                     context: context,
                     builder: (context) => SimpleInputDialog(
-                      buttonText: MaterialLocalizations.of(
-                        context,
-                      ).saveButtonLabel,
+                      buttonText: MaterialLocalizations.of(context)
+                          .saveButtonLabel,
                       initialText: editLabelRequest.value!.original.text,
                     ),
                   );

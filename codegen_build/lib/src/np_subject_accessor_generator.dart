@@ -83,9 +83,9 @@ extension \$${clazz.name}NpSubjectAccessor on ${clazz.name} {
   ) async {
     String? typeStr;
     if (const TypeChecker.typeNamed(NpSubjectAccessor).hasAnnotationOf(field)) {
-      final annotation = const TypeChecker.typeNamed(
-        NpSubjectAccessor,
-      ).annotationsOf(field).first;
+      final annotation = const TypeChecker.typeNamed(NpSubjectAccessor)
+          .annotationsOf(field)
+          .first;
       final type = annotation.getField("type")?.toStringValue();
       typeStr = type;
     }

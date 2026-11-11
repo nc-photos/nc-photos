@@ -124,9 +124,8 @@ class _WrappedExpertSettingsState extends State<_WrappedExpertSettings>
                     L10n.global().settingsManageTrustedCertificateTitle,
                   ),
                   onTap: () {
-                    Navigator.of(
-                      context,
-                    ).pushNamed(TrustedCertManager.routeName);
+                    Navigator.of(context)
+                        .pushNamed(TrustedCertManager.routeName);
                   },
                 ),
                 _BlocSelector<bool>(

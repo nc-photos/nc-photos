@@ -91,9 +91,8 @@ class SearchSuggestionBloc<T>
     final matches = results
         .where((element) => element.score > 0)
         .map((e) {
-          if (itemToKeywords(
-            e.value as T,
-          ).any((k) => k.startsWith(ev.phrase))) {
+          if (itemToKeywords(e.value as T)
+              .any((k) => k.startsWith(ev.phrase))) {
             // prefer names that start exactly with the search phrase
             return (score: e.score + 1, item: e.value as T);
           } else {

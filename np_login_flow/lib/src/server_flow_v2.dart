@@ -59,9 +59,8 @@ class ServerFlowV2 implements LoginFlow {
 
   /// Initiate a login with Nextcloud login flow v2: https://docs.nextcloud.com/server/latest/developer_manual/client_apis/LoginFlow/index.html#login-flow-v2
   Future<_InitiateLoginResponse> _initiateLogin(Uri uri) async {
-    final response = await Api.fromBaseUrl(
-      uri,
-    ).request("POST", "index.php/login/v2");
+    final response = await Api.fromBaseUrl(uri)
+        .request("POST", "index.php/login/v2");
     if (response.isGood) {
       return _InitiateLoginResponse.fromJson(jsonDecode(response.body));
     } else {

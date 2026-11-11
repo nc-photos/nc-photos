@@ -21,9 +21,9 @@ class TaggedFileRemoteDataSource implements TaggedFileDataSource {
     _log.info(
       "[list] ${tags.map((t) => t.displayName).toReadableString()} under ${dir.path}",
     );
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).files().report(path: dir.path, systemtag: tags.map((t) => t.id).toList());
+    final response = await ApiUtil.fromAccount(account)
+        .files()
+        .report(path: dir.path, systemtag: tags.map((t) => t.id).toList());
     if (!response.isGood) {
       _log.severe("[list] Failed requesting server: $response");
       throw ApiException(

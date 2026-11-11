@@ -88,9 +88,9 @@ class FileWebdavDataSource implements FileDataSource {
   @override
   remove(Account account, FileDescriptor f) async {
     _log.info("[remove] ${f.fdPath}");
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).files().delete(path: f.fdPath);
+    final response = await ApiUtil.fromAccount(account)
+        .files()
+        .delete(path: f.fdPath);
     if (!response.isGood) {
       _log.severe("[remove] Failed requesting server: $response");
       throw ApiException(
@@ -103,9 +103,9 @@ class FileWebdavDataSource implements FileDataSource {
   @override
   Future<Uint8List> getBinary(Account account, FileDescriptor f) async {
     _log.info("[getBinary] ${f.fdPath}");
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).files().get(path: f.fdPath);
+    final response = await ApiUtil.fromAccount(account)
+        .files()
+        .get(path: f.fdPath);
     if (!response.isGood) {
       _log.severe("[getBinary] Failed requesting server: $response");
       throw ApiException(
@@ -124,9 +124,9 @@ class FileWebdavDataSource implements FileDataSource {
     void Function(double progress)? onProgress,
   }) async {
     _log.info("[putBinary] $path");
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).files().put(path: path, content: content, onProgress: onProgress);
+    final response = await ApiUtil.fromAccount(account)
+        .files()
+        .put(path: path, content: content, onProgress: onProgress);
     if (!response.isGood) {
       _log.severe("[putBinary] Failed requesting server: $response");
       throw ApiException(
@@ -241,9 +241,9 @@ class FileWebdavDataSource implements FileDataSource {
   @override
   createDir(Account account, String path) async {
     _log.info("[createDir] $path");
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).files().mkcol(path: path);
+    final response = await ApiUtil.fromAccount(account)
+        .files()
+        .mkcol(path: path);
     if (!response.isGood) {
       _log.severe("[createDir] Failed requesting sever: $response");
       throw ApiException(

@@ -7,8 +7,10 @@ import 'package:np_db_sqlite/src/database.dart';
 import 'package:np_db_sqlite/src/util.dart';
 import 'package:np_platform_util/np_platform_util.dart';
 
-typedef ComputeWithDbCallback<T, U> =
-    Future<U> Function(SqliteDb db, T message);
+typedef ComputeWithDbCallback<T, U> = Future<U> Function(
+  SqliteDb db,
+  T message,
+);
 
 /// Create a drift db running in an isolate
 ///

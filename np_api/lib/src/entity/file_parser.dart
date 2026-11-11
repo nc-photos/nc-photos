@@ -234,11 +234,7 @@ class _PropParser {
         for (final c in child.children.whereType<XmlElement>()) {
           (_metadataPhotosGps ??= {})[c.localName] = c.innerText;
         }
-      } else if (child.matchQualifiedName(
-        "metadata-photos-size",
-        prefix: "http://nextcloud.org/ns",
-        namespaces: namespaces,
-      )) {
+      } else if (child.matchQualifiedName("metadata-photos-size", prefix: "http://nextcloud.org/ns", namespaces: namespaces)) {
         for (final c in child.children.whereType<XmlElement>()) {
           (_metadataPhotosSize ??= {})[c.localName] = c.innerText;
         }

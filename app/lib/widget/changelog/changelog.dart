@@ -314,9 +314,8 @@ class _ChangelogBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      color: Theme.of(
-        context,
-      ).elevate(Theme.of(context).colorScheme.surface, 2),
+      color: Theme.of(context)
+          .elevate(Theme.of(context).colorScheme.surface, 2),
       child: DefaultTextStyle(
         style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         child: TextButtonTheme(

@@ -8,8 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
-typedef _FlexibleConfigBuilder =
-    _ScrollUnderFlexibleConfig Function(BuildContext);
+typedef _FlexibleConfigBuilder = _ScrollUnderFlexibleConfig Function(
+  BuildContext,
+);
 
 const double _kMaxTitleTextScaleFactor = 1.34;
 

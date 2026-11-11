@@ -50,36 +50,32 @@ class _AppBar extends StatelessWidget {
             label: L10n.global().sortOptionTimeDescendingLabel,
             isSelected: sort == collection_util.CollectionSort.dateDescending,
             onSelect: () {
-              Navigator.of(
-                context,
-              ).pop(collection_util.CollectionSort.dateDescending);
+              Navigator.of(context)
+                  .pop(collection_util.CollectionSort.dateDescending);
             },
           ),
           FancyOptionPickerItem(
             label: L10n.global().sortOptionTimeAscendingLabel,
             isSelected: sort == collection_util.CollectionSort.dateAscending,
             onSelect: () {
-              Navigator.of(
-                context,
-              ).pop(collection_util.CollectionSort.dateAscending);
+              Navigator.of(context)
+                  .pop(collection_util.CollectionSort.dateAscending);
             },
           ),
           FancyOptionPickerItem(
             label: L10n.global().sortOptionAlbumNameLabel,
             isSelected: sort == collection_util.CollectionSort.nameAscending,
             onSelect: () {
-              Navigator.of(
-                context,
-              ).pop(collection_util.CollectionSort.nameAscending);
+              Navigator.of(context)
+                  .pop(collection_util.CollectionSort.nameAscending);
             },
           ),
           FancyOptionPickerItem(
             label: L10n.global().sortOptionAlbumNameDescendingLabel,
             isSelected: sort == collection_util.CollectionSort.nameDescending,
             onSelect: () {
-              Navigator.of(
-                context,
-              ).pop(collection_util.CollectionSort.nameDescending);
+              Navigator.of(context)
+                  .pop(collection_util.CollectionSort.nameDescending);
             },
           ),
         ],

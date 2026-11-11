@@ -141,10 +141,8 @@ class _SignInBody extends StatelessWidget {
         children: [
           Text(
             L10n.global().signInHeaderText2,
-            style: Theme.of(context).textTheme.displayLarge!.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w100,
-            ),
+            style: Theme.of(context).textTheme.displayLarge!
+                .copyWith(color: Colors.white, fontWeight: FontWeight.w100),
           ),
           const SizedBox(height: 16),
           _BlocSelector(

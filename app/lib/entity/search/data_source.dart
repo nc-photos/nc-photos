@@ -194,9 +194,8 @@ class SearchSqliteDbDataSource implements SearchDataSource {
         ),
       );
       final faces = futures.flatten().toList();
-      final files = await InflateFileDescriptor(
-        _c,
-      ).call(account, faces.map((e) => e.file).toList());
+      final files = await InflateFileDescriptor(_c)
+          .call(account, faces.map((e) => e.file).toList());
       return files
           .where((f) => criteria.filters.every((c) => c.isSatisfy(f)))
           .toList();

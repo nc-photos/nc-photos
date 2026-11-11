@@ -15,17 +15,16 @@ import 'dart:ffi' as ffi;
 class NpExiv2Bindings {
   /// Holds the symbol lookup function.
   final ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName)
-      _lookup;
+  _lookup;
 
   /// The symbols are looked up in [dynamicLibrary].
   NpExiv2Bindings(ffi.DynamicLibrary dynamicLibrary)
-      : _lookup = dynamicLibrary.lookup;
+    : _lookup = dynamicLibrary.lookup;
 
   /// The symbols are looked up with [lookup].
   NpExiv2Bindings.fromLookup(
-      ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName)
-          lookup)
-      : _lookup = lookup;
+    ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName) lookup,
+  ) : _lookup = lookup;
 
   /// Extract metadata from a file pointed to by @a path
   ///
@@ -34,18 +33,19 @@ class NpExiv2Bindings {
     ffi.Pointer<ffi.Char> path,
     int is_read_xmp,
   ) {
-    return _exiv2ReadFile(
-      path,
-      is_read_xmp,
-    );
+    return _exiv2ReadFile(path, is_read_xmp);
   }
 
-  late final _exiv2ReadFilePtr = _lookup<
-      ffi.NativeFunction<
-          ffi.Pointer<Exiv2ReadResult> Function(
-              ffi.Pointer<ffi.Char>, ffi.Int)>>('exiv2ReadFile');
-  late final _exiv2ReadFile = _exiv2ReadFilePtr.asFunction<
-      ffi.Pointer<Exiv2ReadResult> Function(ffi.Pointer<ffi.Char>, int)>();
+  late final _exiv2ReadFilePtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Pointer<Exiv2ReadResult> Function(ffi.Pointer<ffi.Char>, ffi.Int)
+        >
+      >('exiv2ReadFile');
+  late final _exiv2ReadFile = _exiv2ReadFilePtr
+      .asFunction<
+        ffi.Pointer<Exiv2ReadResult> Function(ffi.Pointer<ffi.Char>, int)
+      >();
 
   /// Extract metadata from a buffer
   ///
@@ -55,20 +55,23 @@ class NpExiv2Bindings {
     int size,
     int is_read_xmp,
   ) {
-    return _exiv2ReadBuffer(
-      buffer,
-      size,
-      is_read_xmp,
-    );
+    return _exiv2ReadBuffer(buffer, size, is_read_xmp);
   }
 
-  late final _exiv2ReadBufferPtr = _lookup<
-      ffi.NativeFunction<
+  late final _exiv2ReadBufferPtr =
+      _lookup<
+        ffi.NativeFunction<
           ffi.Pointer<Exiv2ReadResult> Function(
-              ffi.Pointer<ffi.Uint8>, ffi.Size, ffi.Int)>>('exiv2ReadBuffer');
-  late final _exiv2ReadBuffer = _exiv2ReadBufferPtr.asFunction<
-      ffi.Pointer<Exiv2ReadResult> Function(
-          ffi.Pointer<ffi.Uint8>, int, int)>();
+            ffi.Pointer<ffi.Uint8>,
+            ffi.Size,
+            ffi.Int,
+          )
+        >
+      >('exiv2ReadBuffer');
+  late final _exiv2ReadBuffer = _exiv2ReadBufferPtr
+      .asFunction<
+        ffi.Pointer<Exiv2ReadResult> Function(ffi.Pointer<ffi.Uint8>, int, int)
+      >();
 
   ffi.Pointer<Exiv2ReadResult> exiv2ReadHttp(
     ffi.Pointer<ffi.Char> url,
@@ -86,21 +89,28 @@ class NpExiv2Bindings {
     );
   }
 
-  late final _exiv2ReadHttpPtr = _lookup<
-      ffi.NativeFunction<
+  late final _exiv2ReadHttpPtr =
+      _lookup<
+        ffi.NativeFunction<
           ffi.Pointer<Exiv2ReadResult> Function(
-              ffi.Pointer<ffi.Char>,
-              ffi.Pointer<ffi.Pointer<ffi.Char>>,
-              ffi.Pointer<ffi.Pointer<ffi.Char>>,
-              ffi.UnsignedInt,
-              ffi.Int)>>('exiv2ReadHttp');
-  late final _exiv2ReadHttp = _exiv2ReadHttpPtr.asFunction<
-      ffi.Pointer<Exiv2ReadResult> Function(
+            ffi.Pointer<ffi.Char>,
+            ffi.Pointer<ffi.Pointer<ffi.Char>>,
+            ffi.Pointer<ffi.Pointer<ffi.Char>>,
+            ffi.UnsignedInt,
+            ffi.Int,
+          )
+        >
+      >('exiv2ReadHttp');
+  late final _exiv2ReadHttp = _exiv2ReadHttpPtr
+      .asFunction<
+        ffi.Pointer<Exiv2ReadResult> Function(
           ffi.Pointer<ffi.Char>,
           ffi.Pointer<ffi.Pointer<ffi.Char>>,
           ffi.Pointer<ffi.Pointer<ffi.Char>>,
           int,
-          int)>();
+          int,
+        )
+      >();
 
   /// Copy metadata from one file to another
   ///
@@ -121,18 +131,28 @@ class NpExiv2Bindings {
     );
   }
 
-  late final _exiv2CopyMetadataFromBufferPtr = _lookup<
-      ffi.NativeFunction<
+  late final _exiv2CopyMetadataFromBufferPtr =
+      _lookup<
+        ffi.NativeFunction<
           ffi.Int Function(
-              ffi.Pointer<ffi.Uint8>,
-              ffi.Size,
-              ffi.Pointer<ffi.Char>,
-              ffi.Int,
-              ffi.Int)>>('exiv2CopyMetadataFromBuffer');
-  late final _exiv2CopyMetadataFromBuffer =
-      _exiv2CopyMetadataFromBufferPtr.asFunction<
-          int Function(
-              ffi.Pointer<ffi.Uint8>, int, ffi.Pointer<ffi.Char>, int, int)>();
+            ffi.Pointer<ffi.Uint8>,
+            ffi.Size,
+            ffi.Pointer<ffi.Char>,
+            ffi.Int,
+            ffi.Int,
+          )
+        >
+      >('exiv2CopyMetadataFromBuffer');
+  late final _exiv2CopyMetadataFromBuffer = _exiv2CopyMetadataFromBufferPtr
+      .asFunction<
+        int Function(
+          ffi.Pointer<ffi.Uint8>,
+          int,
+          ffi.Pointer<ffi.Char>,
+          int,
+          int,
+        )
+      >();
 
   /// Write or remove the EXIF DateTimeOriginal and OffsetTimeOriginal tags in
   /// the file at @a path
@@ -145,21 +165,28 @@ class NpExiv2Bindings {
     ffi.Pointer<ffi.Char> dateTime,
     ffi.Pointer<ffi.Char> offsetTime,
   ) {
-    return _exiv2WriteFileDateTimeOriginal(
-      path,
-      dateTime,
-      offsetTime,
-    );
+    return _exiv2WriteFileDateTimeOriginal(path, dateTime, offsetTime);
   }
 
-  late final _exiv2WriteFileDateTimeOriginalPtr = _lookup<
-      ffi.NativeFunction<
-          ffi.Int Function(ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Char>,
-              ffi.Pointer<ffi.Char>)>>('exiv2WriteFileDateTimeOriginal');
+  late final _exiv2WriteFileDateTimeOriginalPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Int Function(
+            ffi.Pointer<ffi.Char>,
+            ffi.Pointer<ffi.Char>,
+            ffi.Pointer<ffi.Char>,
+          )
+        >
+      >('exiv2WriteFileDateTimeOriginal');
   late final _exiv2WriteFileDateTimeOriginal =
-      _exiv2WriteFileDateTimeOriginalPtr.asFunction<
-          int Function(ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Char>,
-              ffi.Pointer<ffi.Char>)>();
+      _exiv2WriteFileDateTimeOriginalPtr
+          .asFunction<
+            int Function(
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+              ffi.Pointer<ffi.Char>,
+            )
+          >();
 
   /// Write or remove the EXIF GPS tags (GPSLatitudeRef, GPSLatitude,
   /// GPSLongitudeRef and GPSLongitude) in the file at @a path
@@ -182,35 +209,39 @@ class NpExiv2Bindings {
     );
   }
 
-  late final _exiv2WriteFileGpsPtr = _lookup<
-      ffi.NativeFunction<
+  late final _exiv2WriteFileGpsPtr =
+      _lookup<
+        ffi.NativeFunction<
           ffi.Int Function(
-              ffi.Pointer<ffi.Char>,
-              ffi.Pointer<ffi.Char>,
-              ffi.Pointer<ffi.Uint32>,
-              ffi.Pointer<ffi.Char>,
-              ffi.Pointer<ffi.Uint32>)>>('exiv2WriteFileGps');
-  late final _exiv2WriteFileGps = _exiv2WriteFileGpsPtr.asFunction<
-      int Function(
+            ffi.Pointer<ffi.Char>,
+            ffi.Pointer<ffi.Char>,
+            ffi.Pointer<ffi.Uint32>,
+            ffi.Pointer<ffi.Char>,
+            ffi.Pointer<ffi.Uint32>,
+          )
+        >
+      >('exiv2WriteFileGps');
+  late final _exiv2WriteFileGps = _exiv2WriteFileGpsPtr
+      .asFunction<
+        int Function(
           ffi.Pointer<ffi.Char>,
           ffi.Pointer<ffi.Char>,
           ffi.Pointer<ffi.Uint32>,
           ffi.Pointer<ffi.Char>,
-          ffi.Pointer<ffi.Uint32>)>();
+          ffi.Pointer<ffi.Uint32>,
+        )
+      >();
 
   /// Release the resources of a Exiv2ReadResult object returned by
   /// @a exiv2_read_file
-  void exiv2ResultFree(
-    ffi.Pointer<Exiv2ReadResult> that,
-  ) {
-    return _exiv2ResultFree(
-      that,
-    );
+  void exiv2ResultFree(ffi.Pointer<Exiv2ReadResult> that) {
+    return _exiv2ResultFree(that);
   }
 
-  late final _exiv2ResultFreePtr = _lookup<
-          ffi.NativeFunction<ffi.Void Function(ffi.Pointer<Exiv2ReadResult>)>>(
-      'exiv2ResultFree');
+  late final _exiv2ResultFreePtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Void Function(ffi.Pointer<Exiv2ReadResult>)>
+      >('exiv2ResultFree');
   late final _exiv2ResultFree = _exiv2ResultFreePtr
       .asFunction<void Function(ffi.Pointer<Exiv2ReadResult>)>();
 }
@@ -252,35 +283,35 @@ enum Exiv2TypeId {
   const Exiv2TypeId(this.value);
 
   static Exiv2TypeId fromValue(int value) => switch (value) {
-        0 => exiv2_type_id_unsigned_byte,
-        1 => exiv2_type_id_ascii_string,
-        2 => exiv2_type_id_unsigned_short,
-        3 => exiv2_type_id_unsigned_long,
-        4 => exiv2_type_id_unsigned_rational,
-        5 => exiv2_type_id_signed_byte,
-        6 => exiv2_type_id_undefined,
-        7 => exiv2_type_id_signed_short,
-        8 => exiv2_type_id_signed_long,
-        9 => exiv2_type_id_signed_rational,
-        10 => exiv2_type_id_tiff_float,
-        11 => exiv2_type_id_tiff_double,
-        12 => exiv2_type_id_tiff_ifd,
-        13 => exiv2_type_id_unsigned_long_long,
-        14 => exiv2_type_id_signed_long_long,
-        15 => exiv2_type_id_tiff_ifd8,
-        16 => exiv2_type_id_string,
-        17 => exiv2_type_id_date,
-        18 => exiv2_type_id_time,
-        19 => exiv2_type_id_comment,
-        20 => exiv2_type_id_directory,
-        21 => exiv2_type_id_xmp_text,
-        22 => exiv2_type_id_xmp_alt,
-        23 => exiv2_type_id_xmp_bag,
-        24 => exiv2_type_id_xmp_seq,
-        25 => exiv2_type_id_lang_alt,
-        26 => exiv2_type_id_invalid_type_id,
-        _ => throw ArgumentError('Unknown value for Exiv2TypeId: $value'),
-      };
+    0 => exiv2_type_id_unsigned_byte,
+    1 => exiv2_type_id_ascii_string,
+    2 => exiv2_type_id_unsigned_short,
+    3 => exiv2_type_id_unsigned_long,
+    4 => exiv2_type_id_unsigned_rational,
+    5 => exiv2_type_id_signed_byte,
+    6 => exiv2_type_id_undefined,
+    7 => exiv2_type_id_signed_short,
+    8 => exiv2_type_id_signed_long,
+    9 => exiv2_type_id_signed_rational,
+    10 => exiv2_type_id_tiff_float,
+    11 => exiv2_type_id_tiff_double,
+    12 => exiv2_type_id_tiff_ifd,
+    13 => exiv2_type_id_unsigned_long_long,
+    14 => exiv2_type_id_signed_long_long,
+    15 => exiv2_type_id_tiff_ifd8,
+    16 => exiv2_type_id_string,
+    17 => exiv2_type_id_date,
+    18 => exiv2_type_id_time,
+    19 => exiv2_type_id_comment,
+    20 => exiv2_type_id_directory,
+    21 => exiv2_type_id_xmp_text,
+    22 => exiv2_type_id_xmp_alt,
+    23 => exiv2_type_id_xmp_bag,
+    24 => exiv2_type_id_xmp_seq,
+    25 => exiv2_type_id_lang_alt,
+    26 => exiv2_type_id_invalid_type_id,
+    _ => throw ArgumentError('Unknown value for Exiv2TypeId: $value'),
+  };
 }
 
 /// A key value pair

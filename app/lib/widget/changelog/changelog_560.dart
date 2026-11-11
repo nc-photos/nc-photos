@@ -19,8 +19,7 @@ class _Changelog560 extends StatelessWidget {
               TextSpan(
                 children: [
                   TextSpan(
-                    text:
-                        "If you were affected by this, please clear the corrupted local database in ",
+                    text: "If you were affected by this, please clear the corrupted local database in ",
                   ),
                   TextSpan(
                     text: "Settings > Advanced > Clear file database",

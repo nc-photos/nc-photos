@@ -113,9 +113,8 @@ class HomePhotos2 extends StatelessWidget {
             metadataController: accountController.metadataController,
             serverController: accountController.serverController,
             bottomAppBarHeight: MediaQuery.paddingOf(context).bottom,
-            draggableThumbSize: AppDimension.of(
-              context,
-            ).timelineDraggableThumbSize,
+            draggableThumbSize: AppDimension.of(context)
+                .timelineDraggableThumbSize,
             dateHeight: AppDimension.of(context).timelineDateItemHeight,
             obstructedViewTop: _getAppBarExtent(context),
           ),
@@ -479,15 +478,14 @@ class _BodyState extends State<_Body> {
                         context.addEvent(const _SetIsDragging(false));
                       },
                       labelPadding: const EdgeInsets.symmetric(horizontal: 40),
-                      backgroundColor: Theme.of(
-                        context,
-                      ).colorScheme.secondaryContainer,
-                      foregroundColor: Theme.of(
-                        context,
-                      ).colorScheme.onSecondaryContainer,
-                      heightScrollThumb: AppDimension.of(
-                        context,
-                      ).timelineDraggableThumbSize,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .secondaryContainer,
+                      foregroundColor: Theme.of(context)
+                          .colorScheme
+                          .onSecondaryContainer,
+                      heightScrollThumb: AppDimension.of(context)
+                          .timelineDraggableThumbSize,
                       onScrollBegin: () {
                         context.bloc.add(const _StartScrolling());
                       },
@@ -495,14 +493,13 @@ class _BodyState extends State<_Body> {
                         context.bloc.add(const _EndScrolling());
                       },
                       child: ScrollConfiguration(
-                        behavior: ScrollConfiguration.of(
-                          context,
-                        ).copyWith(scrollbars: false),
+                        behavior: ScrollConfiguration.of(context)
+                            .copyWith(scrollbars: false),
                         child: RefreshIndicator(
                           color: Theme.of(context).colorScheme.secondary,
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.secondaryContainer,
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .secondaryContainer,
                           onRefresh: () async {
                             context.bloc.add(const _RequestRefresh());
                             var hasNotNull = false;

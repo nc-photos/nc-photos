@@ -203,9 +203,8 @@ class _ImageEnhancerState extends State<ImageEnhancer> {
           args["styleUri"],
           args["weight"],
           headers: {
-            "Authorization": AuthUtil.fromAccount(
-              widget.account,
-            ).toHeaderValue(),
+            "Authorization": AuthUtil.fromAccount(widget.account)
+                .toHeaderValue(),
           },
           isSaveToServer: widget.isSaveToServer,
         );

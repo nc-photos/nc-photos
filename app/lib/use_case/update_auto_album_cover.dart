@@ -13,9 +13,8 @@ class UpdateAutoAlbumCover {
     if (album.coverProvider is! AlbumAutoCoverProvider) {
       return album;
     } else {
-      final sortedItems = const AlbumTimeSortProvider(
-        isAscending: false,
-      ).sort(items);
+      final sortedItems = const AlbumTimeSortProvider(isAscending: false)
+          .sort(items);
       return _updateWithSortedItems(album, sortedItems);
     }
   }

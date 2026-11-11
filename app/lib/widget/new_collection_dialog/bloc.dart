@@ -78,9 +78,8 @@ class _Bloc extends Bloc<_Event, _State> with BlocLogger {
       ),
     );
     unawaited(
-      AccountPref.of(
-        account,
-      ).setLastNewCollectionType(state.formValue.provider.index),
+      AccountPref.of(account)
+          .setLastNewCollectionType(state.formValue.provider.index),
     );
   }
 

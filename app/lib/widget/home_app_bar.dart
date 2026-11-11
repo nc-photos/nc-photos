@@ -35,9 +35,8 @@ class HomeSliverAppBar extends StatelessWidget {
         },
         child: _TitleView(account: account),
       ),
-      scrolledUnderBackgroundColor: Theme.of(
-        context,
-      ).homeNavigationBarBackgroundColor,
+      scrolledUnderBackgroundColor: Theme.of(context)
+          .homeNavigationBarBackgroundColor,
       blurFilter: Theme.of(context).appBarBlurFilter,
       floating: true,
       automaticallyImplyLeading: false,

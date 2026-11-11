@@ -31,8 +31,7 @@ class _Changelog840 extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text:
-                      "Photos with cloud backup will show the backup indicator: ",
+                  text: "Photos with cloud backup will show the backup indicator: ",
                 ),
                 WidgetSpan(child: Icon(Icons.cloud_done_outlined, size: 16)),
               ],

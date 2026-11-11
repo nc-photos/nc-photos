@@ -309,9 +309,8 @@ class _DateBar extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(32),
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primaryContainer.withValues(alpha: .75),
+                  color: Theme.of(context).colorScheme.primaryContainer
+                      .withValues(alpha: .75),
                 ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,

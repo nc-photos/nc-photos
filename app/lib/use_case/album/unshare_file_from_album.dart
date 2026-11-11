@@ -75,9 +75,10 @@ class UnshareFileFromAlbum {
       if (sharesOfInterest == null || sharesOfInterest.isEmpty) {
         continue;
       }
-      final albumFiles = AlbumStaticProvider.of(
-        a,
-      ).items.whereType<AlbumFileItem>().map((e) => e.file).toList();
+      final albumFiles = AlbumStaticProvider.of(a).items
+          .whereType<AlbumFileItem>()
+          .map((e) => e.file)
+          .toList();
       // remove files shared as part of this other shared album
       exclusiveShares.removeWhere(
         (s) =>

@@ -44,9 +44,8 @@ class _TimelineState extends State<_Timeline> {
             return false;
           },
           child: ScrollConfiguration(
-            behavior: ScrollConfiguration.of(
-              context,
-            ).copyWith(scrollbars: false, overscroll: false),
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false, overscroll: false),
             child: ListView.builder(
               scrollDirection: Axis.vertical,
               controller: _controller,

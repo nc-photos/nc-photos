@@ -40,9 +40,8 @@ class CollectionListSmall extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
                 child: Text(
                   label,
-                  style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                    color: Theme.of(context).onDarkSurface,
-                  ),
+                  style: Theme.of(context).textTheme.labelLarge!
+                      .copyWith(color: Theme.of(context).onDarkSurface),
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

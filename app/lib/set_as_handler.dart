@@ -52,9 +52,8 @@ class SetAsHandler {
 
   Future<void> _setAsAsPreview(Account account, File file) async {
     assert(getRawPlatform() == NpPlatform.android);
-    final results = await InternalDownloadHandler(
-      account,
-    ).downloadPreviews(context, [file]);
+    final results = await InternalDownloadHandler(account)
+        .downloadPreviews(context, [file]);
     final share = AndroidFileShare(
       results.entries
           .map(
@@ -67,9 +66,8 @@ class SetAsHandler {
 
   Future<void> _setAsAsFile(Account account, File file) async {
     assert(getRawPlatform() == NpPlatform.android);
-    final results = await InternalDownloadHandler(
-      account,
-    ).downloadFiles(context, [file]);
+    final results = await InternalDownloadHandler(account)
+        .downloadFiles(context, [file]);
     if (results.isEmpty) {
       return;
     }

@@ -9,8 +9,9 @@ import 'package:np_ui/np_ui.dart';
 
 enum FilesQueryMode { file, completeFile, expression }
 
-typedef FilesQueryRelativePathBuilder =
-    Expression<bool> Function(GeneratedColumn<String> relativePath);
+typedef FilesQueryRelativePathBuilder = Expression<bool> Function(
+  GeneratedColumn<String> relativePath,
+);
 
 /// Build a Files table query
 ///
@@ -110,52 +111,44 @@ class FilesQueryBuilder {
     final dynamic select = _queryMode == FilesQueryMode.expression
         ? db.selectOnly(db.files)
         : db.select(db.files);
-    final query =
-        select.join([
-              innerJoin(
-                db.accountFiles,
-                db.accountFiles.file.equalsExp(db.files.rowId),
-                useColumns: _queryMode == FilesQueryMode.completeFile,
-              ),
-              if (_dbAccount != null) ...[
-                innerJoin(
-                  db.accounts,
-                  db.accounts.rowId.equalsExp(db.accountFiles.account),
-                  useColumns: false,
-                ),
-                innerJoin(
-                  db.servers,
-                  db.servers.rowId.equalsExp(db.accounts.server),
-                  useColumns: false,
-                ),
-              ],
-              if (_byDirRowId != null || _byOrDirRowIds?.isNotEmpty == true)
-                innerJoin(
-                  db.dirFiles,
-                  db.dirFiles.child.equalsExp(db.files.rowId),
-                  useColumns: false,
-                ),
-              if (_queryMode == FilesQueryMode.completeFile) ...[
-                leftOuterJoin(
-                  db.images,
-                  db.images.accountFile.equalsExp(db.accountFiles.rowId),
-                ),
-                leftOuterJoin(
-                  db.trashes,
-                  db.trashes.file.equalsExp(db.files.rowId),
-                ),
-              ],
-              if (_queryMode == FilesQueryMode.completeFile ||
-                  _byLocation != null)
-                leftOuterJoin(
-                  db.imageLocations,
-                  db.imageLocations.accountFile.equalsExp(
-                    db.accountFiles.rowId,
-                  ),
-                ),
-              if (_extraJoins != null) ..._extraJoins!,
-            ])
-            as JoinedSelectStatement;
+    final query = select.join([
+      innerJoin(
+        db.accountFiles,
+        db.accountFiles.file.equalsExp(db.files.rowId),
+        useColumns: _queryMode == FilesQueryMode.completeFile,
+      ),
+      if (_dbAccount != null) ...[
+        innerJoin(
+          db.accounts,
+          db.accounts.rowId.equalsExp(db.accountFiles.account),
+          useColumns: false,
+        ),
+        innerJoin(
+          db.servers,
+          db.servers.rowId.equalsExp(db.accounts.server),
+          useColumns: false,
+        ),
+      ],
+      if (_byDirRowId != null || _byOrDirRowIds?.isNotEmpty == true)
+        innerJoin(
+          db.dirFiles,
+          db.dirFiles.child.equalsExp(db.files.rowId),
+          useColumns: false,
+        ),
+      if (_queryMode == FilesQueryMode.completeFile) ...[
+        leftOuterJoin(
+          db.images,
+          db.images.accountFile.equalsExp(db.accountFiles.rowId),
+        ),
+        leftOuterJoin(db.trashes, db.trashes.file.equalsExp(db.files.rowId)),
+      ],
+      if (_queryMode == FilesQueryMode.completeFile || _byLocation != null)
+        leftOuterJoin(
+          db.imageLocations,
+          db.imageLocations.accountFile.equalsExp(db.accountFiles.rowId),
+        ),
+      if (_extraJoins != null) ..._extraJoins!,
+    ]) as JoinedSelectStatement;
     if (_queryMode == FilesQueryMode.expression) {
       query.addColumns(_selectExpressions!);
     }

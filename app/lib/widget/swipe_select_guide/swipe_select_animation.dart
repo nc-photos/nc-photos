@@ -129,9 +129,8 @@ class _SwipeSelectAnimationState extends State<_SwipeSelectAnimation>
                     iconSize: 32,
                     childBorderRadius: BorderRadius.circular(24),
                     child: Container(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: .25),
+                      color: Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: .25),
                       child: Center(
                         child: Icon(
                           key: Key("item$index"),

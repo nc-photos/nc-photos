@@ -104,9 +104,9 @@ class FileRemoteDataSource implements FileDataSource2 {
   @override
   Future<void> remove(Account account, FileDescriptor f) async {
     _log.info("[remove] ${f.fdPath}");
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).files().delete(path: f.fdPath);
+    final response = await ApiUtil.fromAccount(account)
+        .files()
+        .delete(path: f.fdPath);
     if (!response.isGood) {
       _log.severe("[remove] Failed requesting server: $response");
       throw ApiException(
@@ -157,9 +157,9 @@ class FileNpDbDataSource implements FileDataSource2 {
       // need this because this arg expect empty string for root instead of "."
       includeRelativeRoots: account.roots
           .map(
-            (e) => File(
-              path: file_util.unstripPath(account, e),
-            ).strippedPathWithEmpty,
+            (e) =>
+                File(path: file_util.unstripPath(account, e))
+                    .strippedPathWithEmpty,
           )
           .toList(),
       includeRelativeDirs: [File(path: shareDirPath).strippedPathWithEmpty],
@@ -247,9 +247,9 @@ class FileNpDbDataSource implements FileDataSource2 {
       // need this because this arg expect empty string for root instead of "."
       includeRelativeRoots: account.roots
           .map(
-            (e) => File(
-              path: file_util.unstripPath(account, e),
-            ).strippedPathWithEmpty,
+            (e) =>
+                File(path: file_util.unstripPath(account, e))
+                    .strippedPathWithEmpty,
           )
           .toList(),
       includeRelativeDirs: [File(path: shareDirPath).strippedPathWithEmpty],

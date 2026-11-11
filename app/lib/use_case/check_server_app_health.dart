@@ -17,9 +17,11 @@ class CheckServerAppHealth {
   const CheckServerAppHealth({required this.account});
 
   Future<ServerAppHealth> check() async {
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).ocs().ncPhotosServer().health().get();
+    final response = await ApiUtil.fromAccount(account)
+        .ocs()
+        .ncPhotosServer()
+        .health()
+        .get();
     if (!response.isGood) {
       _log.severe("[check] Failed requesting server: $response");
       if (response.statusCode == 404) {

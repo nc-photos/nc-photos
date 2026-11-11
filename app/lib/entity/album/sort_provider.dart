@@ -69,9 +69,10 @@ abstract class AlbumSortProvider with EquatableMixin {
   List<AlbumItem> sort(List<AlbumItem> items) {
     final type = toCollectionItemSort();
     final sorter = CollectionSorter.fromSortType(type);
-    return sorter(
-      items.map(AlbumAdaptedCollectionItem.fromItem).toList(),
-    ).whereType<AlbumAdaptedCollectionItem>().map((e) => e.albumItem).toList();
+    return sorter(items.map(AlbumAdaptedCollectionItem.fromItem).toList())
+        .whereType<AlbumAdaptedCollectionItem>()
+        .map((e) => e.albumItem)
+        .toList();
   }
 
   CollectionItemSort toCollectionItemSort() {

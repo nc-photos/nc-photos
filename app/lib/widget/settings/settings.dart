@@ -247,9 +247,8 @@ class _SubPageItem extends StatelessWidget {
       title: Text(label),
       subtitle: description == null ? null : Text(description!),
       onTap: () {
-        Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => pageBuilder()));
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => pageBuilder()));
       },
     );
   }

@@ -56,9 +56,8 @@ class _SelectionAppBar extends StatelessWidget {
   }
 
   Future<void> _onAddPressed(BuildContext context) async {
-    final collection = await Navigator.of(
-      context,
-    ).pushNamed<Collection>(CollectionPicker.routeName);
+    final collection = await Navigator.of(context)
+        .pushNamed<Collection>(CollectionPicker.routeName);
     if (collection == null) {
       return;
     }

@@ -439,9 +439,8 @@ class PhotoListLocalImage extends StatelessWidget {
                         child: Icon(
                           Icons.image_not_supported,
                           size: 64,
-                          color: Theme.of(
-                            context,
-                          ).listPlaceholderForegroundColor,
+                          color: Theme.of(context)
+                              .listPlaceholderForegroundColor,
                         ),
                       );
                     },
@@ -519,9 +518,8 @@ class PhotoListLocalVideo extends StatelessWidget {
                         child: Icon(
                           Icons.image_not_supported,
                           size: 64,
-                          color: Theme.of(
-                            context,
-                          ).listPlaceholderForegroundColor,
+                          color: Theme.of(context)
+                              .listPlaceholderForegroundColor,
                         ),
                       );
                     },

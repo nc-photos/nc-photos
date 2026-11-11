@@ -19,12 +19,9 @@ class TagRemoteDataSource implements TagDataSource {
   @override
   list(Account account) async {
     _log.info("[list] $account");
-    final response = await ApiUtil.fromAccount(account).systemtags().propfind(
-      id: 1,
-      displayName: 1,
-      userVisible: 1,
-      userAssignable: 1,
-    );
+    final response = await ApiUtil.fromAccount(account)
+        .systemtags()
+        .propfind(id: 1, displayName: 1, userVisible: 1, userAssignable: 1);
     if (!response.isGood) {
       _log.severe("[list] Failed requesting server: $response");
       throw ApiException(

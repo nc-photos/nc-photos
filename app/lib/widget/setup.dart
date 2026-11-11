@@ -188,9 +188,8 @@ class _ExifState extends State<_Exif> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
               L10n.global().setupSettingsModifyLaterHint,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontStyle: FontStyle.italic),
             ),
           ),
           const SizedBox(height: 8),

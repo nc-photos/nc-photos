@@ -16,16 +16,18 @@ class ImageLoader {
     bool shouldUpscale = false,
     bool shouldFixOrientation = false,
   }) async {
-    final result = await _methodChannel
-        .invokeMethod<Map>("loadUri", <String, dynamic>{
-          "fileUri": fileUri.toString(),
-          "maxWidth": maxWidth,
-          "maxHeight": maxHeight,
-          "resizeMethod": resizeMethod.index,
-          "isAllowSwapSide": isAllowSwapSide,
-          "shouldUpscale": shouldUpscale,
-          "shouldFixOrientation": shouldFixOrientation,
-        });
+    final result = await _methodChannel.invokeMethod<Map>(
+      "loadUri",
+      <String, dynamic>{
+        "fileUri": fileUri.toString(),
+        "maxWidth": maxWidth,
+        "maxHeight": maxHeight,
+        "resizeMethod": resizeMethod.index,
+        "isAllowSwapSide": isAllowSwapSide,
+        "shouldUpscale": shouldUpscale,
+        "shouldFixOrientation": shouldFixOrientation,
+      },
+    );
     return Rgba8Image.fromJson(result!.cast<String, dynamic>());
   }
 

@@ -10,8 +10,10 @@ import 'package:np_gps_map/src/interactive_map.dart';
 import 'package:np_gps_map/src/type.dart';
 import 'package:rxdart/rxdart.dart';
 
-typedef OsmClusterBuilder =
-    Widget Function(BuildContext context, List<DataPoint> dataPoints);
+typedef OsmClusterBuilder = Widget Function(
+  BuildContext context,
+  List<DataPoint> dataPoints,
+);
 
 class OsmInteractiveMap extends StatefulWidget {
   const OsmInteractiveMap({
@@ -120,9 +122,7 @@ class _OsmInteractiveMapState extends State<OsmInteractiveMap> {
           padding: widget.contentPadding ?? EdgeInsets.zero,
           child: const RichAttributionWidget(
             showFlutterMapAttribution: false,
-            attributions: [
-              TextSourceAttribution("OpenStreetMap contributors"),
-            ],
+            attributions: [TextSourceAttribution("OpenStreetMap contributors")],
           ),
         ),
         Align(

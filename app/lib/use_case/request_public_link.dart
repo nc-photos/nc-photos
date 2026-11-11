@@ -14,9 +14,11 @@ part 'request_public_link.g.dart';
 class RequestPublicLink {
   /// Request a temporary unique public link to [file]
   Future<String> call(Account account, FileDescriptor file) async {
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).ocs().dav().direct().post(fileId: file.fdId);
+    final response = await ApiUtil.fromAccount(account)
+        .ocs()
+        .dav()
+        .direct()
+        .post(fileId: file.fdId);
     if (!response.isGood) {
       _log.severe("[call] Failed requesting server: $response");
       throw ApiException(

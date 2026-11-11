@@ -18,9 +18,11 @@ class ShareeRemoteDataSource implements ShareeDataSource {
   @override
   list(Account account) async {
     _log.info("[list]");
-    final response = await ApiUtil.fromAccount(
-      account,
-    ).ocs().filesSharing().sharees().get(itemType: "file", lookup: false);
+    final response = await ApiUtil.fromAccount(account)
+        .ocs()
+        .filesSharing()
+        .sharees()
+        .get(itemType: "file", lookup: false);
     if (!response.isGood) {
       _log.severe("[list] Failed requesting server: $response");
       throw ApiException(

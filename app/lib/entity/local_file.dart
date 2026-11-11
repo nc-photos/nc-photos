@@ -179,8 +179,11 @@ class LocalMediaIosFile with EquatableMixin implements LocalFile {
   final int? byteSize;
 }
 
-typedef LocalFileOnFailureListener =
-    void Function(LocalFile file, Object? error, StackTrace? stackTrace);
+typedef LocalFileOnFailureListener = void Function(
+  LocalFile file,
+  Object? error,
+  StackTrace? stackTrace,
+);
 
 int compareLocalFileDateTimeDescending(LocalFile x, LocalFile y) {
   final tmp = y.bestDateTime.compareTo(x.bestDateTime);
