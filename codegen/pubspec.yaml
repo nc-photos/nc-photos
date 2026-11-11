@@ -7,6 +7,6 @@ environment:
   sdk: ">=3.13.0"
 
 dev_dependencies:
-  dart_style: 3.1.7
+  dart_style: 3.1.14
   np_lints:
     path: ../np_lints

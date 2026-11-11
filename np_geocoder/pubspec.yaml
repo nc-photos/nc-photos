@@ -49,7 +49,7 @@ dev_dependencies:
       url: https://github.com/nkming2/dart-copy-with.git
       path: copy_with_build
       ref: copy_with_build-3.1.0
-  dart_style: 3.1.7
+  dart_style: 3.1.14
   np_lints:
     path: ../np_lints
   np_log_build:
