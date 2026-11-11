@@ -8345,10 +8345,14 @@ abstract class _$SqliteDb extends GeneratedDatabase {
   ]);
 }
 
-typedef $$ServersTableCreateCompanionBuilder =
-    ServersCompanion Function({Value<int> rowId, required String address});
-typedef $$ServersTableUpdateCompanionBuilder =
-    ServersCompanion Function({Value<int> rowId, Value<String> address});
+typedef $$ServersTableCreateCompanionBuilder = ServersCompanion Function({
+  Value<int> rowId,
+  required String address,
+});
+typedef $$ServersTableUpdateCompanionBuilder = ServersCompanion Function({
+  Value<int> rowId,
+  Value<String> address,
+});
 
 final class $$ServersTableReferences
     extends BaseReferences<_$SqliteDb, $ServersTable, Server> {
@@ -8358,7 +8362,7 @@ final class $$ServersTableReferences
     _$SqliteDb db,
   ) => MultiTypedResultKey.fromTable(
     db.accounts,
-    aliasName: $_aliasNameGenerator(db.servers.rowId, db.accounts.server),
+    aliasName: 'servers__row_id__accounts__server',
   );
 
   $$AccountsTableProcessedTableManager get accountsRefs {
@@ -8377,7 +8381,7 @@ final class $$ServersTableReferences
     _$SqliteDb db,
   ) => MultiTypedResultKey.fromTable(
     db.files,
-    aliasName: $_aliasNameGenerator(db.servers.rowId, db.files.server),
+    aliasName: 'servers__row_id__files__server',
   );
 
   $$FilesTableProcessedTableManager get filesRefs {
@@ -8396,7 +8400,7 @@ final class $$ServersTableReferences
     _$SqliteDb db,
   ) => MultiTypedResultKey.fromTable(
     db.tags,
-    aliasName: $_aliasNameGenerator(db.servers.rowId, db.tags.server),
+    aliasName: 'servers__row_id__tags__server',
   );
 
   $$TagsTableProcessedTableManager get tagsRefs {
@@ -8647,20 +8651,18 @@ class $$ServersTableTableManager
               $$ServersTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$ServersTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> rowId = const Value.absent(),
-                Value<String> address = const Value.absent(),
-              }) => ServersCompanion(rowId: rowId, address: address),
-          createCompanionCallback:
-              ({
-                Value<int> rowId = const Value.absent(),
-                required String address,
-              }) => ServersCompanion.insert(rowId: rowId, address: address),
+          updateCompanionCallback: ({
+            Value<int> rowId = const Value.absent(),
+            Value<String> address = const Value.absent(),
+          }) => ServersCompanion(rowId: rowId, address: address),
+          createCompanionCallback: ({
+            Value<int> rowId = const Value.absent(),
+            required String address,
+          }) => ServersCompanion.insert(rowId: rowId, address: address),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ServersTable, Server>(table),
                   $$ServersTableReferences(db, table, e),
                 ),
               )
@@ -8746,26 +8748,23 @@ typedef $$ServersTableProcessedTableManager =
       Server,
       PrefetchHooks Function({bool accountsRefs, bool filesRefs, bool tagsRefs})
     >;
-typedef $$AccountsTableCreateCompanionBuilder =
-    AccountsCompanion Function({
-      Value<int> rowId,
-      required int server,
-      required String userId,
-    });
-typedef $$AccountsTableUpdateCompanionBuilder =
-    AccountsCompanion Function({
-      Value<int> rowId,
-      Value<int> server,
-      Value<String> userId,
-    });
+typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
+  Value<int> rowId,
+  required int server,
+  required String userId,
+});
+typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
+  Value<int> rowId,
+  Value<int> server,
+  Value<String> userId,
+});
 
 final class $$AccountsTableReferences
     extends BaseReferences<_$SqliteDb, $AccountsTable, Account> {
   $$AccountsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $ServersTable _serverTable(_$SqliteDb db) => db.servers.createAlias(
-    $_aliasNameGenerator(db.accounts.server, db.servers.rowId),
-  );
+  static $ServersTable _serverTable(_$SqliteDb db) =>
+      db.servers.createAlias('accounts__server__servers__row_id');
 
   $$ServersTableProcessedTableManager get server {
     final $_column = $_itemColumn<int>('server')!;
@@ -8784,7 +8783,7 @@ final class $$AccountsTableReferences
   static MultiTypedResultKey<$AccountFilesTable, List<AccountFile>>
   _accountFilesRefsTable(_$SqliteDb db) => MultiTypedResultKey.fromTable(
     db.accountFiles,
-    aliasName: $_aliasNameGenerator(db.accounts.rowId, db.accountFiles.account),
+    aliasName: 'accounts__row_id__account_files__account',
   );
 
   $$AccountFilesTableProcessedTableManager get accountFilesRefs {
@@ -8806,10 +8805,7 @@ final class $$AccountsTableReferences
   _faceRecognitionPersonsRefsTable(_$SqliteDb db) =>
       MultiTypedResultKey.fromTable(
         db.faceRecognitionPersons,
-        aliasName: $_aliasNameGenerator(
-          db.accounts.rowId,
-          db.faceRecognitionPersons.account,
-        ),
+        aliasName: 'accounts__row_id__face_recognition_persons__account',
       );
 
   $$FaceRecognitionPersonsTableProcessedTableManager
@@ -8831,7 +8827,7 @@ final class $$AccountsTableReferences
     _$SqliteDb db,
   ) => MultiTypedResultKey.fromTable(
     db.ncAlbums,
-    aliasName: $_aliasNameGenerator(db.accounts.rowId, db.ncAlbums.account),
+    aliasName: 'accounts__row_id__nc_albums__account',
   );
 
   $$NcAlbumsTableProcessedTableManager get ncAlbumsRefs {
@@ -8849,10 +8845,7 @@ final class $$AccountsTableReferences
   static MultiTypedResultKey<$RecognizeFacesTable, List<RecognizeFace>>
   _recognizeFacesRefsTable(_$SqliteDb db) => MultiTypedResultKey.fromTable(
     db.recognizeFaces,
-    aliasName: $_aliasNameGenerator(
-      db.accounts.rowId,
-      db.recognizeFaces.account,
-    ),
+    aliasName: 'accounts__row_id__recognize_faces__account',
   );
 
   $$RecognizeFacesTableProcessedTableManager get recognizeFacesRefs {
@@ -9227,16 +9220,11 @@ class $$AccountsTableTableManager
               $$AccountsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$AccountsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> rowId = const Value.absent(),
-                Value<int> server = const Value.absent(),
-                Value<String> userId = const Value.absent(),
-              }) => AccountsCompanion(
-                rowId: rowId,
-                server: server,
-                userId: userId,
-              ),
+          updateCompanionCallback: ({
+            Value<int> rowId = const Value.absent(),
+            Value<int> server = const Value.absent(),
+            Value<String> userId = const Value.absent(),
+          }) => AccountsCompanion(rowId: rowId, server: server, userId: userId),
           createCompanionCallback:
               ({
                 Value<int> rowId = const Value.absent(),
@@ -9250,7 +9238,7 @@ class $$AccountsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$AccountsTable, Account>(table),
                   $$AccountsTableReferences(db, table, e),
                 ),
               )
@@ -9288,17 +9276,15 @@ class $$AccountsTableTableManager
                         >
                       >(state) {
                         if (server) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.server,
-                                    referencedTable: $$AccountsTableReferences
-                                        ._serverTable(db),
-                                    referencedColumn: $$AccountsTableReferences
-                                        ._serverTable(db)
-                                        .rowId,
-                                  )
-                                  as T;
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.server,
+                            referencedTable: $$AccountsTableReferences
+                                ._serverTable(db),
+                            referencedColumn: $$AccountsTableReferences
+                                ._serverTable(db)
+                                .rowId,
+                          ) as T;
                         }
 
                         return state;
@@ -9417,44 +9403,41 @@ typedef $$AccountsTableProcessedTableManager =
         bool recognizeFacesRefs,
       })
     >;
-typedef $$FilesTableCreateCompanionBuilder =
-    FilesCompanion Function({
-      Value<int> rowId,
-      required int server,
-      required int fileId,
-      Value<int?> contentLength,
-      Value<String?> contentType,
-      Value<String?> etag,
-      Value<DateTime?> lastModified,
-      Value<bool?> isCollection,
-      Value<int?> usedBytes,
-      Value<bool?> hasPreview,
-      Value<String?> ownerId,
-      Value<String?> ownerDisplayName,
-    });
-typedef $$FilesTableUpdateCompanionBuilder =
-    FilesCompanion Function({
-      Value<int> rowId,
-      Value<int> server,
-      Value<int> fileId,
-      Value<int?> contentLength,
-      Value<String?> contentType,
-      Value<String?> etag,
-      Value<DateTime?> lastModified,
-      Value<bool?> isCollection,
-      Value<int?> usedBytes,
-      Value<bool?> hasPreview,
-      Value<String?> ownerId,
-      Value<String?> ownerDisplayName,
-    });
+typedef $$FilesTableCreateCompanionBuilder = FilesCompanion Function({
+  Value<int> rowId,
+  required int server,
+  required int fileId,
+  Value<int?> contentLength,
+  Value<String?> contentType,
+  Value<String?> etag,
+  Value<DateTime?> lastModified,
+  Value<bool?> isCollection,
+  Value<int?> usedBytes,
+  Value<bool?> hasPreview,
+  Value<String?> ownerId,
+  Value<String?> ownerDisplayName,
+});
+typedef $$FilesTableUpdateCompanionBuilder = FilesCompanion Function({
+  Value<int> rowId,
+  Value<int> server,
+  Value<int> fileId,
+  Value<int?> contentLength,
+  Value<String?> contentType,
+  Value<String?> etag,
+  Value<DateTime?> lastModified,
+  Value<bool?> isCollection,
+  Value<int?> usedBytes,
+  Value<bool?> hasPreview,
+  Value<String?> ownerId,
+  Value<String?> ownerDisplayName,
+});
 
 final class $$FilesTableReferences
     extends BaseReferences<_$SqliteDb, $FilesTable, File> {
   $$FilesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $ServersTable _serverTable(_$SqliteDb db) => db.servers.createAlias(
-    $_aliasNameGenerator(db.files.server, db.servers.rowId),
-  );
+  static $ServersTable _serverTable(_$SqliteDb db) =>
+      db.servers.createAlias('files__server__servers__row_id');
 
   $$ServersTableProcessedTableManager get server {
     final $_column = $_itemColumn<int>('server')!;
@@ -9473,7 +9456,7 @@ final class $$FilesTableReferences
   static MultiTypedResultKey<$AccountFilesTable, List<AccountFile>>
   _accountFilesRefsTable(_$SqliteDb db) => MultiTypedResultKey.fromTable(
     db.accountFiles,
-    aliasName: $_aliasNameGenerator(db.files.rowId, db.accountFiles.file),
+    aliasName: 'files__row_id__account_files__file',
   );
 
   $$AccountFilesTableProcessedTableManager get accountFilesRefs {
@@ -9492,7 +9475,7 @@ final class $$FilesTableReferences
     _$SqliteDb db,
   ) => MultiTypedResultKey.fromTable(
     db.trashes,
-    aliasName: $_aliasNameGenerator(db.files.rowId, db.trashes.file),
+    aliasName: 'files__row_id__trashes__file',
   );
 
   $$TrashesTableProcessedTableManager get trashesRefs {
@@ -9511,7 +9494,7 @@ final class $$FilesTableReferences
     _$SqliteDb db,
   ) => MultiTypedResultKey.fromTable(
     db.dirFiles,
-    aliasName: $_aliasNameGenerator(db.files.rowId, db.dirFiles.dir),
+    aliasName: 'files__row_id__dir_files__dir',
   );
 
   $$DirFilesTableProcessedTableManager get dirFilesRefs {
@@ -9530,7 +9513,7 @@ final class $$FilesTableReferences
     _$SqliteDb db,
   ) => MultiTypedResultKey.fromTable(
     db.dirFiles,
-    aliasName: $_aliasNameGenerator(db.files.rowId, db.dirFiles.child),
+    aliasName: 'files__row_id__dir_files__child',
   );
 
   $$DirFilesTableProcessedTableManager get child {
@@ -9549,7 +9532,7 @@ final class $$FilesTableReferences
     _$SqliteDb db,
   ) => MultiTypedResultKey.fromTable(
     db.albums,
-    aliasName: $_aliasNameGenerator(db.files.rowId, db.albums.file),
+    aliasName: 'files__row_id__albums__file',
   );
 
   $$AlbumsTableProcessedTableManager get albumsRefs {
@@ -10159,8 +10142,10 @@ class $$FilesTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$FilesTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$FilesTable, File>(table),
+                  $$FilesTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback:
@@ -10198,17 +10183,15 @@ class $$FilesTableTableManager
                         >
                       >(state) {
                         if (server) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.server,
-                                    referencedTable: $$FilesTableReferences
-                                        ._serverTable(db),
-                                    referencedColumn: $$FilesTableReferences
-                                        ._serverTable(db)
-                                        .rowId,
-                                  )
-                                  as T;
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.server,
+                            referencedTable: $$FilesTableReferences
+                                ._serverTable(db),
+                            referencedColumn: $$FilesTableReferences
+                                ._serverTable(db)
+                                .rowId,
+                          ) as T;
                         }
 
                         return state;
@@ -10349,9 +10332,8 @@ final class $$AccountFilesTableReferences
     extends BaseReferences<_$SqliteDb, $AccountFilesTable, AccountFile> {
   $$AccountFilesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $AccountsTable _accountTable(_$SqliteDb db) => db.accounts.createAlias(
-    $_aliasNameGenerator(db.accountFiles.account, db.accounts.rowId),
-  );
+  static $AccountsTable _accountTable(_$SqliteDb db) =>
+      db.accounts.createAlias('account_files__account__accounts__row_id');
 
   $$AccountsTableProcessedTableManager get account {
     final $_column = $_itemColumn<int>('account')!;
@@ -10367,9 +10349,8 @@ final class $$AccountFilesTableReferences
     );
   }
 
-  static $FilesTable _fileTable(_$SqliteDb db) => db.files.createAlias(
-    $_aliasNameGenerator(db.accountFiles.file, db.files.rowId),
-  );
+  static $FilesTable _fileTable(_$SqliteDb db) =>
+      db.files.createAlias('account_files__file__files__row_id');
 
   $$FilesTableProcessedTableManager get file {
     final $_column = $_itemColumn<int>('file')!;
@@ -10389,10 +10370,7 @@ final class $$AccountFilesTableReferences
     _$SqliteDb db,
   ) => MultiTypedResultKey.fromTable(
     db.images,
-    aliasName: $_aliasNameGenerator(
-      db.accountFiles.rowId,
-      db.images.accountFile,
-    ),
+    aliasName: 'account_files__row_id__images__account_file',
   );
 
   $$ImagesTableProcessedTableManager get imagesRefs {
@@ -10409,10 +10387,7 @@ final class $$AccountFilesTableReferences
   static MultiTypedResultKey<$ImageLocationsTable, List<ImageLocation>>
   _imageLocationsRefsTable(_$SqliteDb db) => MultiTypedResultKey.fromTable(
     db.imageLocations,
-    aliasName: $_aliasNameGenerator(
-      db.accountFiles.rowId,
-      db.imageLocations.accountFile,
-    ),
+    aliasName: 'account_files__row_id__image_locations__account_file',
   );
 
   $$ImageLocationsTableProcessedTableManager get imageLocationsRefs {
@@ -10430,10 +10405,7 @@ final class $$AccountFilesTableReferences
   static MultiTypedResultKey<$ImageLocationIdsTable, List<ImageLocationId>>
   _imageLocationIdsRefsTable(_$SqliteDb db) => MultiTypedResultKey.fromTable(
     db.imageLocationIds,
-    aliasName: $_aliasNameGenerator(
-      db.accountFiles.rowId,
-      db.imageLocationIds.accountFile,
-    ),
+    aliasName: 'account_files__row_id__image_location_ids__account_file',
   );
 
   $$ImageLocationIdsTableProcessedTableManager get imageLocationIdsRefs {
@@ -10936,7 +10908,7 @@ class $$AccountFilesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$AccountFilesTable, AccountFile>(table),
                   $$AccountFilesTableReferences(db, table, e),
                 ),
               )
@@ -10973,34 +10945,26 @@ class $$AccountFilesTableTableManager
                         >
                       >(state) {
                         if (account) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.account,
-                                    referencedTable:
-                                        $$AccountFilesTableReferences
-                                            ._accountTable(db),
-                                    referencedColumn:
-                                        $$AccountFilesTableReferences
-                                            ._accountTable(db)
-                                            .rowId,
-                                  )
-                                  as T;
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.account,
+                            referencedTable: $$AccountFilesTableReferences
+                                ._accountTable(db),
+                            referencedColumn: $$AccountFilesTableReferences
+                                ._accountTable(db)
+                                .rowId,
+                          ) as T;
                         }
                         if (file) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.file,
-                                    referencedTable:
-                                        $$AccountFilesTableReferences
-                                            ._fileTable(db),
-                                    referencedColumn:
-                                        $$AccountFilesTableReferences
-                                            ._fileTable(db)
-                                            .rowId,
-                                  )
-                                  as T;
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.file,
+                            referencedTable: $$AccountFilesTableReferences
+                                ._fileTable(db),
+                            referencedColumn: $$AccountFilesTableReferences
+                                ._fileTable(db)
+                                .rowId,
+                          ) as T;
                         }
 
                         return state;
@@ -11098,39 +11062,35 @@ typedef $$AccountFilesTableProcessedTableManager =
         bool imageLocationIdsRefs,
       })
     >;
-typedef $$ImagesTableCreateCompanionBuilder =
-    ImagesCompanion Function({
-      Value<int> accountFile,
-      required DateTime lastUpdated,
-      Value<String?> fileEtag,
-      Value<int?> width,
-      Value<int?> height,
-      Value<String?> exifRaw,
-      Value<String?> xmpRaw,
-      Value<int?> src,
-      Value<DateTime?> dateTimeOriginal,
-    });
-typedef $$ImagesTableUpdateCompanionBuilder =
-    ImagesCompanion Function({
-      Value<int> accountFile,
-      Value<DateTime> lastUpdated,
-      Value<String?> fileEtag,
-      Value<int?> width,
-      Value<int?> height,
-      Value<String?> exifRaw,
-      Value<String?> xmpRaw,
-      Value<int?> src,
-      Value<DateTime?> dateTimeOriginal,
-    });
+typedef $$ImagesTableCreateCompanionBuilder = ImagesCompanion Function({
+  Value<int> accountFile,
+  required DateTime lastUpdated,
+  Value<String?> fileEtag,
+  Value<int?> width,
+  Value<int?> height,
+  Value<String?> exifRaw,
+  Value<String?> xmpRaw,
+  Value<int?> src,
+  Value<DateTime?> dateTimeOriginal,
+});
+typedef $$ImagesTableUpdateCompanionBuilder = ImagesCompanion Function({
+  Value<int> accountFile,
+  Value<DateTime> lastUpdated,
+  Value<String?> fileEtag,
+  Value<int?> width,
+  Value<int?> height,
+  Value<String?> exifRaw,
+  Value<String?> xmpRaw,
+  Value<int?> src,
+  Value<DateTime?> dateTimeOriginal,
+});
 
 final class $$ImagesTableReferences
     extends BaseReferences<_$SqliteDb, $ImagesTable, Image> {
   $$ImagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $AccountFilesTable _accountFileTable(_$SqliteDb db) =>
-      db.accountFiles.createAlias(
-        $_aliasNameGenerator(db.images.accountFile, db.accountFiles.rowId),
-      );
+  static $AccountFilesTable _accountFileTable(_$SqliteDb db) => db.accountFiles
+      .createAlias('images__account_file__account_files__row_id');
 
   $$AccountFilesTableProcessedTableManager get accountFile {
     final $_column = $_itemColumn<int>('account_file')!;
@@ -11428,8 +11388,10 @@ class $$ImagesTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$ImagesTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$ImagesTable, Image>(table),
+                  $$ImagesTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback: ({accountFile = false}) {
@@ -11453,17 +11415,15 @@ class $$ImagesTableTableManager
                     >
                   >(state) {
                     if (accountFile) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.accountFile,
-                                referencedTable: $$ImagesTableReferences
-                                    ._accountFileTable(db),
-                                referencedColumn: $$ImagesTableReferences
-                                    ._accountFileTable(db)
-                                    .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.accountFile,
+                        referencedTable: $$ImagesTableReferences
+                            ._accountFileTable(db),
+                        referencedColumn: $$ImagesTableReferences
+                            ._accountFileTable(db)
+                            .rowId,
+                      ) as T;
                     }
 
                     return state;
@@ -11516,13 +11476,8 @@ final class $$ImageLocationsTableReferences
     super.$_typedResult,
   );
 
-  static $AccountFilesTable _accountFileTable(_$SqliteDb db) =>
-      db.accountFiles.createAlias(
-        $_aliasNameGenerator(
-          db.imageLocations.accountFile,
-          db.accountFiles.rowId,
-        ),
-      );
+  static $AccountFilesTable _accountFileTable(_$SqliteDb db) => db.accountFiles
+      .createAlias('image_locations__account_file__account_files__row_id');
 
   $$AccountFilesTableProcessedTableManager get accountFile {
     final $_column = $_itemColumn<int>('account_file')!;
@@ -11751,7 +11706,7 @@ class $$ImageLocationsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ImageLocationsTable, ImageLocation>(table),
                   $$ImageLocationsTableReferences(db, table, e),
                 ),
               )
@@ -11777,18 +11732,15 @@ class $$ImageLocationsTableTableManager
                     >
                   >(state) {
                     if (accountFile) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.accountFile,
-                                referencedTable: $$ImageLocationsTableReferences
-                                    ._accountFileTable(db),
-                                referencedColumn:
-                                    $$ImageLocationsTableReferences
-                                        ._accountFileTable(db)
-                                        .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.accountFile,
+                        referencedTable: $$ImageLocationsTableReferences
+                            ._accountFileTable(db),
+                        referencedColumn: $$ImageLocationsTableReferences
+                            ._accountFileTable(db)
+                            .rowId,
+                      ) as T;
                     }
 
                     return state;
@@ -11816,28 +11768,25 @@ typedef $$ImageLocationsTableProcessedTableManager =
       ImageLocation,
       PrefetchHooks Function({bool accountFile})
     >;
-typedef $$TrashesTableCreateCompanionBuilder =
-    TrashesCompanion Function({
-      Value<int> file,
-      required String filename,
-      required String originalLocation,
-      required DateTime deletionTime,
-    });
-typedef $$TrashesTableUpdateCompanionBuilder =
-    TrashesCompanion Function({
-      Value<int> file,
-      Value<String> filename,
-      Value<String> originalLocation,
-      Value<DateTime> deletionTime,
-    });
+typedef $$TrashesTableCreateCompanionBuilder = TrashesCompanion Function({
+  Value<int> file,
+  required String filename,
+  required String originalLocation,
+  required DateTime deletionTime,
+});
+typedef $$TrashesTableUpdateCompanionBuilder = TrashesCompanion Function({
+  Value<int> file,
+  Value<String> filename,
+  Value<String> originalLocation,
+  Value<DateTime> deletionTime,
+});
 
 final class $$TrashesTableReferences
     extends BaseReferences<_$SqliteDb, $TrashesTable, Trash> {
   $$TrashesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $FilesTable _fileTable(_$SqliteDb db) => db.files.createAlias(
-    $_aliasNameGenerator(db.trashes.file, db.files.rowId),
-  );
+  static $FilesTable _fileTable(_$SqliteDb db) =>
+      db.files.createAlias('trashes__file__files__row_id');
 
   $$FilesTableProcessedTableManager get file {
     final $_column = $_itemColumn<int>('file')!;
@@ -12050,7 +11999,7 @@ class $$TrashesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$TrashesTable, Trash>(table),
                   $$TrashesTableReferences(db, table, e),
                 ),
               )
@@ -12076,17 +12025,16 @@ class $$TrashesTableTableManager
                     >
                   >(state) {
                     if (file) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.file,
-                                referencedTable: $$TrashesTableReferences
-                                    ._fileTable(db),
-                                referencedColumn: $$TrashesTableReferences
-                                    ._fileTable(db)
-                                    .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.file,
+                        referencedTable: $$TrashesTableReferences._fileTable(
+                          db,
+                        ),
+                        referencedColumn: $$TrashesTableReferences
+                            ._fileTable(db)
+                            .rowId,
+                      ) as T;
                     }
 
                     return state;
@@ -12114,26 +12062,23 @@ typedef $$TrashesTableProcessedTableManager =
       Trash,
       PrefetchHooks Function({bool file})
     >;
-typedef $$DirFilesTableCreateCompanionBuilder =
-    DirFilesCompanion Function({
-      required int dir,
-      required int child,
-      Value<int> rowid,
-    });
-typedef $$DirFilesTableUpdateCompanionBuilder =
-    DirFilesCompanion Function({
-      Value<int> dir,
-      Value<int> child,
-      Value<int> rowid,
-    });
+typedef $$DirFilesTableCreateCompanionBuilder = DirFilesCompanion Function({
+  required int dir,
+  required int child,
+  Value<int> rowid,
+});
+typedef $$DirFilesTableUpdateCompanionBuilder = DirFilesCompanion Function({
+  Value<int> dir,
+  Value<int> child,
+  Value<int> rowid,
+});
 
 final class $$DirFilesTableReferences
     extends BaseReferences<_$SqliteDb, $DirFilesTable, DirFile> {
   $$DirFilesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $FilesTable _dirTable(_$SqliteDb db) => db.files.createAlias(
-    $_aliasNameGenerator(db.dirFiles.dir, db.files.rowId),
-  );
+  static $FilesTable _dirTable(_$SqliteDb db) =>
+      db.files.createAlias('dir_files__dir__files__row_id');
 
   $$FilesTableProcessedTableManager get dir {
     final $_column = $_itemColumn<int>('dir')!;
@@ -12149,9 +12094,8 @@ final class $$DirFilesTableReferences
     );
   }
 
-  static $FilesTable _childTable(_$SqliteDb db) => db.files.createAlias(
-    $_aliasNameGenerator(db.dirFiles.child, db.files.rowId),
-  );
+  static $FilesTable _childTable(_$SqliteDb db) =>
+      db.files.createAlias('dir_files__child__files__row_id');
 
   $$FilesTableProcessedTableManager get child {
     final $_column = $_itemColumn<int>('child')!;
@@ -12362,26 +12306,20 @@ class $$DirFilesTableTableManager
               $$DirFilesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$DirFilesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> dir = const Value.absent(),
-                Value<int> child = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => DirFilesCompanion(dir: dir, child: child, rowid: rowid),
-          createCompanionCallback:
-              ({
-                required int dir,
-                required int child,
-                Value<int> rowid = const Value.absent(),
-              }) => DirFilesCompanion.insert(
-                dir: dir,
-                child: child,
-                rowid: rowid,
-              ),
+          updateCompanionCallback: ({
+            Value<int> dir = const Value.absent(),
+            Value<int> child = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => DirFilesCompanion(dir: dir, child: child, rowid: rowid),
+          createCompanionCallback: ({
+            required int dir,
+            required int child,
+            Value<int> rowid = const Value.absent(),
+          }) => DirFilesCompanion.insert(dir: dir, child: child, rowid: rowid),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$DirFilesTable, DirFile>(table),
                   $$DirFilesTableReferences(db, table, e),
                 ),
               )
@@ -12407,30 +12345,28 @@ class $$DirFilesTableTableManager
                     >
                   >(state) {
                     if (dir) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.dir,
-                                referencedTable: $$DirFilesTableReferences
-                                    ._dirTable(db),
-                                referencedColumn: $$DirFilesTableReferences
-                                    ._dirTable(db)
-                                    .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.dir,
+                        referencedTable: $$DirFilesTableReferences._dirTable(
+                          db,
+                        ),
+                        referencedColumn: $$DirFilesTableReferences
+                            ._dirTable(db)
+                            .rowId,
+                      ) as T;
                     }
                     if (child) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.child,
-                                referencedTable: $$DirFilesTableReferences
-                                    ._childTable(db),
-                                referencedColumn: $$DirFilesTableReferences
-                                    ._childTable(db)
-                                    .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.child,
+                        referencedTable: $$DirFilesTableReferences._childTable(
+                          db,
+                        ),
+                        referencedColumn: $$DirFilesTableReferences
+                            ._childTable(db)
+                            .rowId,
+                      ) as T;
                     }
 
                     return state;
@@ -12458,44 +12394,41 @@ typedef $$DirFilesTableProcessedTableManager =
       DirFile,
       PrefetchHooks Function({bool dir, bool child})
     >;
-typedef $$AlbumsTableCreateCompanionBuilder =
-    AlbumsCompanion Function({
-      Value<int> rowId,
-      required int file,
-      Value<String?> fileEtag,
-      required int version,
-      required DateTime lastUpdated,
-      required String name,
-      required String providerType,
-      required String providerContent,
-      required String coverProviderType,
-      required String coverProviderContent,
-      required String sortProviderType,
-      required String sortProviderContent,
-    });
-typedef $$AlbumsTableUpdateCompanionBuilder =
-    AlbumsCompanion Function({
-      Value<int> rowId,
-      Value<int> file,
-      Value<String?> fileEtag,
-      Value<int> version,
-      Value<DateTime> lastUpdated,
-      Value<String> name,
-      Value<String> providerType,
-      Value<String> providerContent,
-      Value<String> coverProviderType,
-      Value<String> coverProviderContent,
-      Value<String> sortProviderType,
-      Value<String> sortProviderContent,
-    });
+typedef $$AlbumsTableCreateCompanionBuilder = AlbumsCompanion Function({
+  Value<int> rowId,
+  required int file,
+  Value<String?> fileEtag,
+  required int version,
+  required DateTime lastUpdated,
+  required String name,
+  required String providerType,
+  required String providerContent,
+  required String coverProviderType,
+  required String coverProviderContent,
+  required String sortProviderType,
+  required String sortProviderContent,
+});
+typedef $$AlbumsTableUpdateCompanionBuilder = AlbumsCompanion Function({
+  Value<int> rowId,
+  Value<int> file,
+  Value<String?> fileEtag,
+  Value<int> version,
+  Value<DateTime> lastUpdated,
+  Value<String> name,
+  Value<String> providerType,
+  Value<String> providerContent,
+  Value<String> coverProviderType,
+  Value<String> coverProviderContent,
+  Value<String> sortProviderType,
+  Value<String> sortProviderContent,
+});
 
 final class $$AlbumsTableReferences
     extends BaseReferences<_$SqliteDb, $AlbumsTable, Album> {
   $$AlbumsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $FilesTable _fileTable(_$SqliteDb db) => db.files.createAlias(
-    $_aliasNameGenerator(db.albums.file, db.files.rowId),
-  );
+  static $FilesTable _fileTable(_$SqliteDb db) =>
+      db.files.createAlias('albums__file__files__row_id');
 
   $$FilesTableProcessedTableManager get file {
     final $_column = $_itemColumn<int>('file')!;
@@ -12514,7 +12447,7 @@ final class $$AlbumsTableReferences
   static MultiTypedResultKey<$AlbumSharesTable, List<AlbumShare>>
   _albumSharesRefsTable(_$SqliteDb db) => MultiTypedResultKey.fromTable(
     db.albumShares,
-    aliasName: $_aliasNameGenerator(db.albums.rowId, db.albumShares.album),
+    aliasName: 'albums__row_id__album_shares__album',
   );
 
   $$AlbumSharesTableProcessedTableManager get albumSharesRefs {
@@ -12920,8 +12853,10 @@ class $$AlbumsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$AlbumsTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$AlbumsTable, Album>(table),
+                  $$AlbumsTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback: ({file = false, albumSharesRefs = false}) {
@@ -12945,17 +12880,14 @@ class $$AlbumsTableTableManager
                     >
                   >(state) {
                     if (file) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.file,
-                                referencedTable: $$AlbumsTableReferences
-                                    ._fileTable(db),
-                                referencedColumn: $$AlbumsTableReferences
-                                    ._fileTable(db)
-                                    .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.file,
+                        referencedTable: $$AlbumsTableReferences._fileTable(db),
+                        referencedColumn: $$AlbumsTableReferences
+                            ._fileTable(db)
+                            .rowId,
+                      ) as T;
                     }
 
                     return state;
@@ -13019,9 +12951,8 @@ final class $$AlbumSharesTableReferences
     extends BaseReferences<_$SqliteDb, $AlbumSharesTable, AlbumShare> {
   $$AlbumSharesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $AlbumsTable _albumTable(_$SqliteDb db) => db.albums.createAlias(
-    $_aliasNameGenerator(db.albumShares.album, db.albums.rowId),
-  );
+  static $AlbumsTable _albumTable(_$SqliteDb db) =>
+      db.albums.createAlias('album_shares__album__albums__row_id');
 
   $$AlbumsTableProcessedTableManager get album {
     final $_column = $_itemColumn<int>('album')!;
@@ -13236,7 +13167,7 @@ class $$AlbumSharesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$AlbumSharesTable, AlbumShare>(table),
                   $$AlbumSharesTableReferences(db, table, e),
                 ),
               )
@@ -13262,17 +13193,15 @@ class $$AlbumSharesTableTableManager
                     >
                   >(state) {
                     if (album) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.album,
-                                referencedTable: $$AlbumSharesTableReferences
-                                    ._albumTable(db),
-                                referencedColumn: $$AlbumSharesTableReferences
-                                    ._albumTable(db)
-                                    .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.album,
+                        referencedTable: $$AlbumSharesTableReferences
+                            ._albumTable(db),
+                        referencedColumn: $$AlbumSharesTableReferences
+                            ._albumTable(db)
+                            .rowId,
+                      ) as T;
                     }
 
                     return state;
@@ -13300,32 +13229,29 @@ typedef $$AlbumSharesTableProcessedTableManager =
       AlbumShare,
       PrefetchHooks Function({bool album})
     >;
-typedef $$TagsTableCreateCompanionBuilder =
-    TagsCompanion Function({
-      Value<int> rowId,
-      required int server,
-      required int tagId,
-      required String displayName,
-      Value<bool?> userVisible,
-      Value<bool?> userAssignable,
-    });
-typedef $$TagsTableUpdateCompanionBuilder =
-    TagsCompanion Function({
-      Value<int> rowId,
-      Value<int> server,
-      Value<int> tagId,
-      Value<String> displayName,
-      Value<bool?> userVisible,
-      Value<bool?> userAssignable,
-    });
+typedef $$TagsTableCreateCompanionBuilder = TagsCompanion Function({
+  Value<int> rowId,
+  required int server,
+  required int tagId,
+  required String displayName,
+  Value<bool?> userVisible,
+  Value<bool?> userAssignable,
+});
+typedef $$TagsTableUpdateCompanionBuilder = TagsCompanion Function({
+  Value<int> rowId,
+  Value<int> server,
+  Value<int> tagId,
+  Value<String> displayName,
+  Value<bool?> userVisible,
+  Value<bool?> userAssignable,
+});
 
 final class $$TagsTableReferences
     extends BaseReferences<_$SqliteDb, $TagsTable, Tag> {
   $$TagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $ServersTable _serverTable(_$SqliteDb db) => db.servers.createAlias(
-    $_aliasNameGenerator(db.tags.server, db.servers.rowId),
-  );
+  static $ServersTable _serverTable(_$SqliteDb db) =>
+      db.servers.createAlias('tags__server__servers__row_id');
 
   $$ServersTableProcessedTableManager get server {
     final $_column = $_itemColumn<int>('server')!;
@@ -13569,8 +13495,10 @@ class $$TagsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$TagsTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$TagsTable, Tag>(table),
+                  $$TagsTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback: ({server = false}) {
@@ -13594,17 +13522,14 @@ class $$TagsTableTableManager
                     >
                   >(state) {
                     if (server) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.server,
-                                referencedTable: $$TagsTableReferences
-                                    ._serverTable(db),
-                                referencedColumn: $$TagsTableReferences
-                                    ._serverTable(db)
-                                    .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.server,
+                        referencedTable: $$TagsTableReferences._serverTable(db),
+                        referencedColumn: $$TagsTableReferences
+                            ._serverTable(db)
+                            .rowId,
+                      ) as T;
                     }
 
                     return state;
@@ -13663,7 +13588,7 @@ final class $$FaceRecognitionPersonsTableReferences
   );
 
   static $AccountsTable _accountTable(_$SqliteDb db) => db.accounts.createAlias(
-    $_aliasNameGenerator(db.faceRecognitionPersons.account, db.accounts.rowId),
+    'face_recognition_persons__account__accounts__row_id',
   );
 
   $$AccountsTableProcessedTableManager get account {
@@ -13902,7 +13827,10 @@ class $$FaceRecognitionPersonsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<
+                    $FaceRecognitionPersonsTable,
+                    FaceRecognitionPerson
+                  >(table),
                   $$FaceRecognitionPersonsTableReferences(db, table, e),
                 ),
               )
@@ -13928,19 +13856,16 @@ class $$FaceRecognitionPersonsTableTableManager
                     >
                   >(state) {
                     if (account) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.account,
-                                referencedTable:
-                                    $$FaceRecognitionPersonsTableReferences
-                                        ._accountTable(db),
-                                referencedColumn:
-                                    $$FaceRecognitionPersonsTableReferences
-                                        ._accountTable(db)
-                                        .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.account,
+                        referencedTable: $$FaceRecognitionPersonsTableReferences
+                            ._accountTable(db),
+                        referencedColumn:
+                            $$FaceRecognitionPersonsTableReferences
+                                ._accountTable(db)
+                                .rowId,
+                      ) as T;
                     }
 
                     return state;
@@ -13968,40 +13893,37 @@ typedef $$FaceRecognitionPersonsTableProcessedTableManager =
       FaceRecognitionPerson,
       PrefetchHooks Function({bool account})
     >;
-typedef $$NcAlbumsTableCreateCompanionBuilder =
-    NcAlbumsCompanion Function({
-      Value<int> rowId,
-      required int account,
-      required String relativePath,
-      Value<int?> lastPhoto,
-      required int nbItems,
-      Value<String?> location,
-      Value<DateTime?> dateStart,
-      Value<DateTime?> dateEnd,
-      required String collaborators,
-      required bool isOwned,
-    });
-typedef $$NcAlbumsTableUpdateCompanionBuilder =
-    NcAlbumsCompanion Function({
-      Value<int> rowId,
-      Value<int> account,
-      Value<String> relativePath,
-      Value<int?> lastPhoto,
-      Value<int> nbItems,
-      Value<String?> location,
-      Value<DateTime?> dateStart,
-      Value<DateTime?> dateEnd,
-      Value<String> collaborators,
-      Value<bool> isOwned,
-    });
+typedef $$NcAlbumsTableCreateCompanionBuilder = NcAlbumsCompanion Function({
+  Value<int> rowId,
+  required int account,
+  required String relativePath,
+  Value<int?> lastPhoto,
+  required int nbItems,
+  Value<String?> location,
+  Value<DateTime?> dateStart,
+  Value<DateTime?> dateEnd,
+  required String collaborators,
+  required bool isOwned,
+});
+typedef $$NcAlbumsTableUpdateCompanionBuilder = NcAlbumsCompanion Function({
+  Value<int> rowId,
+  Value<int> account,
+  Value<String> relativePath,
+  Value<int?> lastPhoto,
+  Value<int> nbItems,
+  Value<String?> location,
+  Value<DateTime?> dateStart,
+  Value<DateTime?> dateEnd,
+  Value<String> collaborators,
+  Value<bool> isOwned,
+});
 
 final class $$NcAlbumsTableReferences
     extends BaseReferences<_$SqliteDb, $NcAlbumsTable, NcAlbum> {
   $$NcAlbumsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $AccountsTable _accountTable(_$SqliteDb db) => db.accounts.createAlias(
-    $_aliasNameGenerator(db.ncAlbums.account, db.accounts.rowId),
-  );
+  static $AccountsTable _accountTable(_$SqliteDb db) =>
+      db.accounts.createAlias('nc_albums__account__accounts__row_id');
 
   $$AccountsTableProcessedTableManager get account {
     final $_column = $_itemColumn<int>('account')!;
@@ -14020,7 +13942,7 @@ final class $$NcAlbumsTableReferences
   static MultiTypedResultKey<$NcAlbumItemsTable, List<NcAlbumItem>>
   _ncAlbumItemsRefsTable(_$SqliteDb db) => MultiTypedResultKey.fromTable(
     db.ncAlbumItems,
-    aliasName: $_aliasNameGenerator(db.ncAlbums.rowId, db.ncAlbumItems.parent),
+    aliasName: 'nc_albums__row_id__nc_album_items__parent',
   );
 
   $$NcAlbumItemsTableProcessedTableManager get ncAlbumItemsRefs {
@@ -14385,7 +14307,7 @@ class $$NcAlbumsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$NcAlbumsTable, NcAlbum>(table),
                   $$NcAlbumsTableReferences(db, table, e),
                 ),
               )
@@ -14411,17 +14333,15 @@ class $$NcAlbumsTableTableManager
                     >
                   >(state) {
                     if (account) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.account,
-                                referencedTable: $$NcAlbumsTableReferences
-                                    ._accountTable(db),
-                                referencedColumn: $$NcAlbumsTableReferences
-                                    ._accountTable(db)
-                                    .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.account,
+                        referencedTable: $$NcAlbumsTableReferences
+                            ._accountTable(db),
+                        referencedColumn: $$NcAlbumsTableReferences
+                            ._accountTable(db)
+                            .rowId,
+                      ) as T;
                     }
 
                     return state;
@@ -14503,9 +14423,8 @@ final class $$NcAlbumItemsTableReferences
     extends BaseReferences<_$SqliteDb, $NcAlbumItemsTable, NcAlbumItem> {
   $$NcAlbumItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $NcAlbumsTable _parentTable(_$SqliteDb db) => db.ncAlbums.createAlias(
-    $_aliasNameGenerator(db.ncAlbumItems.parent, db.ncAlbums.rowId),
-  );
+  static $NcAlbumsTable _parentTable(_$SqliteDb db) =>
+      db.ncAlbums.createAlias('nc_album_items__parent__nc_albums__row_id');
 
   $$NcAlbumsTableProcessedTableManager get parent {
     final $_column = $_itemColumn<int>('parent')!;
@@ -14867,7 +14786,7 @@ class $$NcAlbumItemsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$NcAlbumItemsTable, NcAlbumItem>(table),
                   $$NcAlbumItemsTableReferences(db, table, e),
                 ),
               )
@@ -14893,17 +14812,15 @@ class $$NcAlbumItemsTableTableManager
                     >
                   >(state) {
                     if (parent) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.parent,
-                                referencedTable: $$NcAlbumItemsTableReferences
-                                    ._parentTable(db),
-                                referencedColumn: $$NcAlbumItemsTableReferences
-                                    ._parentTable(db)
-                                    .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.parent,
+                        referencedTable: $$NcAlbumItemsTableReferences
+                            ._parentTable(db),
+                        referencedColumn: $$NcAlbumItemsTableReferences
+                            ._parentTable(db)
+                            .rowId,
+                      ) as T;
                     }
 
                     return state;
@@ -14952,9 +14869,8 @@ final class $$RecognizeFacesTableReferences
     super.$_typedResult,
   );
 
-  static $AccountsTable _accountTable(_$SqliteDb db) => db.accounts.createAlias(
-    $_aliasNameGenerator(db.recognizeFaces.account, db.accounts.rowId),
-  );
+  static $AccountsTable _accountTable(_$SqliteDb db) =>
+      db.accounts.createAlias('recognize_faces__account__accounts__row_id');
 
   $$AccountsTableProcessedTableManager get account {
     final $_column = $_itemColumn<int>('account')!;
@@ -14973,10 +14889,7 @@ final class $$RecognizeFacesTableReferences
   static MultiTypedResultKey<$RecognizeFaceItemsTable, List<RecognizeFaceItem>>
   _recognizeFaceItemsRefsTable(_$SqliteDb db) => MultiTypedResultKey.fromTable(
     db.recognizeFaceItems,
-    aliasName: $_aliasNameGenerator(
-      db.recognizeFaces.rowId,
-      db.recognizeFaceItems.parent,
-    ),
+    aliasName: 'recognize_faces__row_id__recognize_face_items__parent',
   );
 
   $$RecognizeFaceItemsTableProcessedTableManager get recognizeFaceItemsRefs {
@@ -15219,7 +15132,7 @@ class $$RecognizeFacesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$RecognizeFacesTable, RecognizeFace>(table),
                   $$RecognizeFacesTableReferences(db, table, e),
                 ),
               )
@@ -15248,19 +15161,15 @@ class $$RecognizeFacesTableTableManager
                         >
                       >(state) {
                         if (account) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.account,
-                                    referencedTable:
-                                        $$RecognizeFacesTableReferences
-                                            ._accountTable(db),
-                                    referencedColumn:
-                                        $$RecognizeFacesTableReferences
-                                            ._accountTable(db)
-                                            .rowId,
-                                  )
-                                  as T;
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.account,
+                            referencedTable: $$RecognizeFacesTableReferences
+                                ._accountTable(db),
+                            referencedColumn: $$RecognizeFacesTableReferences
+                                ._accountTable(db)
+                                .rowId,
+                          ) as T;
                         }
 
                         return state;
@@ -15358,13 +15267,8 @@ final class $$RecognizeFaceItemsTableReferences
     super.$_typedResult,
   );
 
-  static $RecognizeFacesTable _parentTable(_$SqliteDb db) =>
-      db.recognizeFaces.createAlias(
-        $_aliasNameGenerator(
-          db.recognizeFaceItems.parent,
-          db.recognizeFaces.rowId,
-        ),
-      );
+  static $RecognizeFacesTable _parentTable(_$SqliteDb db) => db.recognizeFaces
+      .createAlias('recognize_face_items__parent__recognize_faces__row_id');
 
   $$RecognizeFacesTableProcessedTableManager get parent {
     final $_column = $_itemColumn<int>('parent')!;
@@ -15767,7 +15671,9 @@ class $$RecognizeFaceItemsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$RecognizeFaceItemsTable, RecognizeFaceItem>(
+                    table,
+                  ),
                   $$RecognizeFaceItemsTableReferences(db, table, e),
                 ),
               )
@@ -15793,19 +15699,15 @@ class $$RecognizeFaceItemsTableTableManager
                     >
                   >(state) {
                     if (parent) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.parent,
-                                referencedTable:
-                                    $$RecognizeFaceItemsTableReferences
-                                        ._parentTable(db),
-                                referencedColumn:
-                                    $$RecognizeFaceItemsTableReferences
-                                        ._parentTable(db)
-                                        .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.parent,
+                        referencedTable: $$RecognizeFaceItemsTableReferences
+                            ._parentTable(db),
+                        referencedColumn: $$RecognizeFaceItemsTableReferences
+                            ._parentTable(db)
+                            .rowId,
+                      ) as T;
                     }
 
                     return state;
@@ -16001,7 +15903,18 @@ class $$ImageLocationNamesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$ImageLocationNamesTable, ImageLocationName>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SqliteDb,
+                    $ImageLocationNamesTable,
+                    ImageLocationName
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -16049,13 +15962,8 @@ final class $$ImageLocationIdsTableReferences
     super.$_typedResult,
   );
 
-  static $AccountFilesTable _accountFileTable(_$SqliteDb db) =>
-      db.accountFiles.createAlias(
-        $_aliasNameGenerator(
-          db.imageLocationIds.accountFile,
-          db.accountFiles.rowId,
-        ),
-      );
+  static $AccountFilesTable _accountFileTable(_$SqliteDb db) => db.accountFiles
+      .createAlias('image_location_ids__account_file__account_files__row_id');
 
   $$AccountFilesTableProcessedTableManager get accountFile {
     final $_column = $_itemColumn<int>('account_file')!;
@@ -16253,7 +16161,7 @@ class $$ImageLocationIdsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ImageLocationIdsTable, ImageLocationId>(table),
                   $$ImageLocationIdsTableReferences(db, table, e),
                 ),
               )
@@ -16279,19 +16187,15 @@ class $$ImageLocationIdsTableTableManager
                     >
                   >(state) {
                     if (accountFile) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.accountFile,
-                                referencedTable:
-                                    $$ImageLocationIdsTableReferences
-                                        ._accountFileTable(db),
-                                referencedColumn:
-                                    $$ImageLocationIdsTableReferences
-                                        ._accountFileTable(db)
-                                        .rowId,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.accountFile,
+                        referencedTable: $$ImageLocationIdsTableReferences
+                            ._accountFileTable(db),
+                        referencedColumn: $$ImageLocationIdsTableReferences
+                            ._accountFileTable(db)
+                            .rowId,
+                      ) as T;
                     }
 
                     return state;
