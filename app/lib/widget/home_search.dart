@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,7 +13,6 @@ import 'package:nc_photos/entity/file_descriptor.dart';
 import 'package:nc_photos/entity/pref.dart';
 import 'package:nc_photos/entity/search.dart';
 import 'package:nc_photos/k.dart' as k;
-import 'package:nc_photos/language_util.dart' as language_util;
 import 'package:nc_photos/object_extension.dart';
 import 'package:nc_photos/share_handler.dart';
 import 'package:nc_photos/snack_bar_manager.dart';
@@ -506,9 +503,6 @@ class _HomeSearchState extends State<HomeSearch>
         sorter: photoListFileDateTimeSorter,
         grouper: PhotoListFileDateGrouper(isMonthOnly: _thumbZoomLevel < 0),
         shouldShowFavoriteBadge: true,
-        locale:
-            language_util.getSelectedLocale() ??
-            PlatformDispatcher.instance.locale,
       ),
       buildPhotoListItem,
       (result) {

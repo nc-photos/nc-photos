@@ -1,10 +1,7 @@
 import 'package:collection/collection.dart';
-import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 import 'package:nc_photos/account.dart';
 import 'package:nc_photos/app_init.dart' as app_init;
-import 'package:nc_photos/app_localizations.dart';
-import 'package:nc_photos/entity/collection.dart';
 import 'package:nc_photos/entity/file_descriptor.dart';
 import 'package:nc_photos/entity/file_util.dart' as file_util;
 import 'package:nc_photos/object_extension.dart';
@@ -18,9 +15,6 @@ import 'package:np_log/np_log.dart';
 part 'photo_list_item_builder.g.dart';
 
 /// Arguments to the photo list item builder
-///
-/// If [smartAlbumConfig] != null, the builder will also build smart albums in
-/// the process
 class PhotoListItemBuilderArguments {
   const PhotoListItemBuilderArguments(
     this.account,
@@ -28,9 +22,7 @@ class PhotoListItemBuilderArguments {
     this.isArchived = false,
     required this.sorter,
     this.grouper,
-    this.smartAlbumConfig,
     this.shouldShowFavoriteBadge = false,
-    required this.locale,
   });
 
   final Account account;
@@ -38,23 +30,14 @@ class PhotoListItemBuilderArguments {
   final bool isArchived;
   final PhotoListItemSorter? sorter;
   final PhotoListItemGrouper? grouper;
-  final PhotoListItemSmartAlbumConfig? smartAlbumConfig;
   final bool shouldShowFavoriteBadge;
-
-  /// Locale is needed to get localized string
-  final Locale locale;
 }
 
 class PhotoListItemBuilderResult {
-  const PhotoListItemBuilderResult(
-    this.backingFiles,
-    this.listItems, {
-    this.smartCollections = const [],
-  });
+  const PhotoListItemBuilderResult(this.backingFiles, this.listItems);
 
   final List<FileDescriptor> backingFiles;
   final List<SelectableItem> listItems;
-  final List<Collection> smartCollections;
 }
 
 typedef PhotoListItemSorter = int Function(FileDescriptor, FileDescriptor);
@@ -78,12 +61,6 @@ class PhotoListFileDateGrouper implements PhotoListItemGrouper {
   final DateGroupHelper helper;
 }
 
-class PhotoListItemSmartAlbumConfig {
-  const PhotoListItemSmartAlbumConfig(this.memoriesDayRange);
-
-  final int memoriesDayRange;
-}
-
 int photoListFileDateTimeSorter(FileDescriptor a, FileDescriptor b) =>
     compareFileDescriptorDateTimeDescending(a, b);
 
@@ -98,9 +75,7 @@ PhotoListItemBuilderResult buildPhotoListItem(
     isArchived: arg.isArchived,
     sorter: arg.sorter,
     grouper: arg.grouper,
-    smartAlbumConfig: arg.smartAlbumConfig,
     shouldShowFavoriteBadge: arg.shouldShowFavoriteBadge,
-    locale: arg.locale,
   )(arg.account, arg.files);
 }
 
@@ -110,9 +85,7 @@ class _PhotoListItemBuilder {
     required this.isArchived,
     required this.sorter,
     required this.grouper,
-    required this.smartAlbumConfig,
     required this.shouldShowFavoriteBadge,
-    required this.locale,
   });
 
   PhotoListItemBuilderResult call(Account account, List<FileDescriptor> files) {
@@ -137,32 +110,16 @@ class _PhotoListItemBuilder {
     Account account,
     List<FileDescriptor> files,
   ) {
-    final today = Date.today();
-    final memoryAlbumHelper = smartAlbumConfig != null
-        ? MemoryCollectionHelper(
-            account,
-            today: today,
-            dayRange: smartAlbumConfig!.memoriesDayRange,
-          )
-        : null;
     final listItems = <SelectableItem>[];
     for (int i = 0; i < files.length; ++i) {
       final f = files[i];
       final item = _buildListItem(i, account, f);
       if (item != null) {
         grouper?.onFile(f)?.run((item) => listItems.add(item));
-        memoryAlbumHelper?.addFile(f);
         listItems.add(item);
       }
     }
-    final smartAlbums = memoryAlbumHelper?.build(
-      (year) => L10n.of(locale).memoryAlbumName(today.year - year),
-    );
-    return PhotoListItemBuilderResult(
-      files,
-      listItems,
-      smartCollections: smartAlbums ?? [],
-    );
+    return PhotoListItemBuilderResult(files, listItems);
   }
 
   SelectableItem? _buildListItem(int i, Account account, FileDescriptor file) {
@@ -192,7 +149,5 @@ class _PhotoListItemBuilder {
   final bool isArchived;
   final PhotoListItemSorter? sorter;
   final PhotoListItemGrouper? grouper;
-  final PhotoListItemSmartAlbumConfig? smartAlbumConfig;
   final bool shouldShowFavoriteBadge;
-  final Locale locale;
 }

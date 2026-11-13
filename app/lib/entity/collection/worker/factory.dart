@@ -5,7 +5,6 @@ import 'package:nc_photos/entity/collection.dart';
 import 'package:nc_photos/entity/collection/content_provider/ad_hoc.dart';
 import 'package:nc_photos/entity/collection/content_provider/album.dart';
 import 'package:nc_photos/entity/collection/content_provider/location_group.dart';
-import 'package:nc_photos/entity/collection/content_provider/memory.dart';
 import 'package:nc_photos/entity/collection/content_provider/nc_album.dart';
 import 'package:nc_photos/entity/collection/content_provider/person.dart';
 import 'package:nc_photos/entity/collection/content_provider/tag.dart';
@@ -13,7 +12,6 @@ import 'package:nc_photos/entity/collection/util.dart';
 import 'package:nc_photos/entity/collection/worker/ad_hoc.dart';
 import 'package:nc_photos/entity/collection/worker/album.dart';
 import 'package:nc_photos/entity/collection/worker/location_group.dart';
-import 'package:nc_photos/entity/collection/worker/memory.dart';
 import 'package:nc_photos/entity/collection/worker/nc_album.dart';
 import 'package:nc_photos/entity/collection/worker/person.dart';
 import 'package:nc_photos/entity/collection/worker/tag.dart';
@@ -46,11 +44,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         CollectionLocationGroupListItemWorker(c, account, collection),
-      const (CollectionMemoryProvider) => CollectionMemoryListItemWorker(
-        c,
-        account,
-        collection,
-      ),
       const (CollectionNcAlbumProvider) => CollectionNcAlbumListItemWorker(
         c,
         account,
@@ -87,8 +80,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupAddFilesWorker(),
-      const (CollectionMemoryProvider) =>
-        const CollectionMemoryAddFilesWorker(),
       const (CollectionNcAlbumProvider) => CollectionNcAlbumAddFilesWorker(
         c,
         account,
@@ -117,7 +108,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupEditWorker(),
-      const (CollectionMemoryProvider) => const CollectionMemoryEditWorker(),
       const (CollectionNcAlbumProvider) => CollectionNcAlbumEditWorker(
         c,
         account,
@@ -146,8 +136,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupRemoveItemsWorker(),
-      const (CollectionMemoryProvider) =>
-        const CollectionMemoryRemoveItemsWorker(),
       const (CollectionNcAlbumProvider) => CollectionNcAlbumRemoveItemsWorker(
         c,
         account,
@@ -176,7 +164,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupShareWorker(),
-      const (CollectionMemoryProvider) => const CollectionMemoryShareWorker(),
       const (CollectionNcAlbumProvider) => const CollectionNcAlbumShareWorker(),
       const (CollectionPersonProvider) => const CollectionPersonShareWorker(),
       const (CollectionTagProvider) => const CollectionTagShareWorker(),
@@ -200,7 +187,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupUnshareWorker(),
-      const (CollectionMemoryProvider) => const CollectionMemoryUnshareWorker(),
       const (CollectionNcAlbumProvider) =>
         const CollectionNcAlbumUnshareWorker(),
       const (CollectionPersonProvider) => const CollectionPersonUnshareWorker(),
@@ -223,8 +209,6 @@ abstract interface class CollectionWorkerFactory {
         CollectionAlbumImportPendingSharedWorker(c, account, collection),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupImportPendingSharedWorker(),
-      const (CollectionMemoryProvider) =>
-        const CollectionMemoryImportPendingSharedWorker(),
       const (CollectionNcAlbumProvider) =>
         const CollectionNcAlbumImportPendingSharedWorker(),
       const (CollectionPersonProvider) =>
@@ -250,8 +234,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupAdaptToNewItemWorker(),
-      const (CollectionMemoryProvider) =>
-        const CollectionMemoryAdaptToNewItemWorker(),
       const (CollectionNcAlbumProvider) =>
         const CollectionNcAlbumAdaptToNewItemWorker(),
       const (CollectionPersonProvider) =>
@@ -278,8 +260,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupIsItemRemovableWorker(),
-      const (CollectionMemoryProvider) =>
-        const CollectionMemoryIsItemRemovableWorker(),
       const (CollectionNcAlbumProvider) =>
         const CollectionNcAlbumIsItemRemovableWorker(),
       const (CollectionPersonProvider) =>
@@ -306,8 +286,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupIsItemDeletableWorker(),
-      const (CollectionMemoryProvider) =>
-        const CollectionMemoryIsItemDeletableWorker(),
       const (CollectionNcAlbumProvider) =>
         const CollectionNcAlbumIsItemDeletableWorker(),
       const (CollectionPersonProvider) =>
@@ -334,7 +312,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupRemoveWorker(),
-      const (CollectionMemoryProvider) => const CollectionMemoryRemoveWorker(),
       const (CollectionNcAlbumProvider) => CollectionNcAlbumRemoveWorker(
         c,
         account,
@@ -363,9 +340,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         CollectionLocationGroupIsPermittedWorker(collection),
-      const (CollectionMemoryProvider) => CollectionMemoryIsPermittedWorker(
-        collection,
-      ),
       const (CollectionNcAlbumProvider) => CollectionNcAlbumIsPermittedWorker(
         collection,
       ),
@@ -394,8 +368,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupIsManualCoverWorker(),
-      const (CollectionMemoryProvider) =>
-        const CollectionMemoryIsManualCoverWorker(),
       const (CollectionNcAlbumProvider) =>
         const CollectionNcAlbumIsManualCoverWorker(),
       const (CollectionPersonProvider) =>
@@ -422,8 +394,6 @@ abstract interface class CollectionWorkerFactory {
       ),
       const (CollectionLocationGroupProvider) =>
         const CollectionLocationGroupUpdatePostLoadWorker(),
-      const (CollectionMemoryProvider) =>
-        const CollectionMemoryUpdatePostLoadWorker(),
       const (CollectionNcAlbumProvider) =>
         const CollectionNcAlbumUpdatePostLoadWorker(),
       const (CollectionPersonProvider) =>

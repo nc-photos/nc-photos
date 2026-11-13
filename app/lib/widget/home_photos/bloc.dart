@@ -726,12 +726,10 @@ class _Bloc extends Bloc<_Event, _State>
                   .toLocalDateTime()
                   .copyWith(hour: 12);
               return Collection(
-                name: L10n.global().memoryAlbumName(localToday.year - e.key),
-                contentProvider: CollectionMemoryProvider(
+                name: e.key.toString(),
+                contentProvider: CollectionAdHocProvider(
                   account: account,
-                  year: e.key,
-                  month: localToday.month,
-                  day: localToday.day,
+                  fileIds: e.value.map((f) => f.fileId).toList(),
                   cover: e.value
                       .map(
                         (e) => (

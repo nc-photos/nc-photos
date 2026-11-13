@@ -128,12 +128,10 @@ class _MemoryCollectionList extends StatelessWidget {
             itemBuilder: (context, index) {
               final c = memoryCollections[index];
               final result = c.getCoverUrl(k.coverSize, k.coverSize);
-              final year = (c.contentProvider as CollectionMemoryProvider).year;
               return _MemoryCollectionItemView(
                 coverUrl: result?.url,
                 coverMime: result?.mime,
                 label: c.name,
-                year: year,
                 heroTag: flutter_util.HeroTag.fromCollection(c),
                 onTap: () {
                   Navigator.of(context).pushNamed(
@@ -159,7 +157,6 @@ class _MemoryCollectionItemView extends StatefulWidget {
     required this.coverUrl,
     required this.coverMime,
     required this.label,
-    required this.year,
     required this.heroTag,
     this.onTap,
   });
@@ -170,7 +167,6 @@ class _MemoryCollectionItemView extends StatefulWidget {
   final String? coverUrl;
   final String? coverMime;
   final String label;
-  final int year;
   final flutter_util.HeroTag heroTag;
   final VoidCallback? onTap;
 }
@@ -218,7 +214,7 @@ class _MemoryCollectionItemViewState extends State<_MemoryCollectionItemView> {
                 alignment: Alignment.center,
                 padding: const EdgeInsets.all(6),
                 child: Text(
-                  "${widget.year}",
+                  widget.label,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color:

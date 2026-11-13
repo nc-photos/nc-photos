@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,7 +14,6 @@ import 'package:nc_photos/entity/file.dart';
 import 'package:nc_photos/entity/file_descriptor.dart';
 import 'package:nc_photos/entity/pref.dart';
 import 'package:nc_photos/k.dart' as k;
-import 'package:nc_photos/language_util.dart' as language_util;
 import 'package:nc_photos/object_extension.dart';
 import 'package:nc_photos/snack_bar_manager.dart';
 import 'package:nc_photos/use_case/inflate_file_descriptor.dart';
@@ -354,14 +352,7 @@ class _TrashbinBrowserState extends State<TrashbinBrowser>
 
   void _transformItems(List<File> files) {
     _buildItemQueue.addJob(
-      PhotoListItemBuilderArguments(
-        widget.account,
-        files,
-        sorter: _fileSorter,
-        locale:
-            language_util.getSelectedLocale() ??
-            PlatformDispatcher.instance.locale,
-      ),
+      PhotoListItemBuilderArguments(widget.account, files, sorter: _fileSorter),
       buildPhotoListItem,
       (result) {
         if (mounted) {
