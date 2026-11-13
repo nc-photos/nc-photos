@@ -174,11 +174,11 @@ class _MemoryCollectionItemView extends StatefulWidget {
 class _MemoryCollectionItemViewState extends State<_MemoryCollectionItemView> {
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(56),
-      child: SizedBox(
-        width: _MemoryCollectionItemView.width,
-        height: _MemoryCollectionItemView.height,
+    return SizedBox(
+      width: _MemoryCollectionItemView.width,
+      height: _MemoryCollectionItemView.height,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(56),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -203,24 +203,25 @@ class _MemoryCollectionItemViewState extends State<_MemoryCollectionItemView> {
                 ),
               ),
             ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                color:
-                    (_colorScheme?.primaryContainer ??
-                    Theme.of(context).colorScheme.inverseSurface),
-                alignment: Alignment.center,
-                padding: const EdgeInsets.all(6),
+            Positioned.fill(
+              child: ColoredBox(
+                color: Color.alphaBlend(
+                  (_colorScheme?.primary ?? Colors.black).withValues(alpha: .3),
+                  Colors.black,
+                ).withValues(alpha: .45),
+              ),
+            ),
+            Positioned.fill(
+              child: Center(
                 child: Text(
                   widget.label,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color:
-                        _colorScheme?.onPrimaryContainer ??
-                        Theme.of(context).colorScheme.onInverseSurface,
+                    color: (_colorScheme ?? Theme.of(context).colorScheme)
+                        .onDarkSurface,
                   ),
+                  maxLines: 5,
+                  textAlign: TextAlign.center,
                 ),
               ),
             ),
