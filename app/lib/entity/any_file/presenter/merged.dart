@@ -6,7 +6,6 @@ import 'package:nc_photos/entity/any_file/presenter/factory.dart';
 import 'package:nc_photos/entity/any_file/presenter/local.dart';
 import 'package:nc_photos/widget/photo_list_item.dart';
 import 'package:video_player/video_player.dart';
-import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 class AnyFileMergedVideoPlayerControllerPresenter
     implements AnyFileVideoPlayerControllerPresenter {

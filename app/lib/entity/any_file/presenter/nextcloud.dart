@@ -19,7 +19,6 @@ import 'package:nc_photos/widget/photo_list_item.dart';
 import 'package:np_log/np_log.dart';
 import 'package:np_platform_util/np_platform_util.dart';
 import 'package:video_player/video_player.dart';
-import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 part 'nextcloud.g.dart';
 

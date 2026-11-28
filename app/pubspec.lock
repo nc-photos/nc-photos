@@ -2128,45 +2128,45 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/video_player/video_player"
-      ref: "video_player-v2.8.7-nc-photos-1"
-      resolved-ref: d3a3b4b78ce5177682c6988268862814049c9304
+      ref: "video_player-v2.14.1-nc-photos-1"
+      resolved-ref: "10ff1eb5177e7fc957dac9f143f890cda3a3ec02"
       url: "https://github.com/nc-photos/packages.git"
     source: git
-    version: "2.8.7"
+    version: "2.14.1"
   video_player_android:
     dependency: "direct overridden"
     description:
       path: "packages/video_player/video_player_android"
-      ref: "video_player-v2.8.7-nc-photos-1"
-      resolved-ref: d3a3b4b78ce5177682c6988268862814049c9304
+      ref: "video_player-v2.14.1-nc-photos-1"
+      resolved-ref: "10ff1eb5177e7fc957dac9f143f890cda3a3ec02"
       url: "https://github.com/nc-photos/packages.git"
     source: git
-    version: "2.5.1"
+    version: "2.13.0"
   video_player_avfoundation:
     dependency: transitive
     description:
       name: video_player_avfoundation
-      sha256: d1e9a824f2b324000dc8fb2dcb2a3285b6c1c7c487521c63306cc5b394f68a7c
+      sha256: "69782f89ed334b6a316d87ded16b07816d18e4c0952b69a88a1b502afb45fe3b"
       url: "https://pub.dev"
     source: hosted
-    version: "2.6.1"
+    version: "2.12.5"
   video_player_platform_interface:
     dependency: "direct main"
     description:
       path: "packages/video_player/video_player_platform_interface"
-      ref: "video_player-v2.8.7-nc-photos-1"
-      resolved-ref: d3a3b4b78ce5177682c6988268862814049c9304
+      ref: "video_player-v2.14.1-nc-photos-1"
+      resolved-ref: "10ff1eb5177e7fc957dac9f143f890cda3a3ec02"
       url: "https://github.com/nc-photos/packages.git"
     source: git
-    version: "6.2.2"
+    version: "6.9.0"
   video_player_web:
     dependency: transitive
     description:
       name: video_player_web
-      sha256: fb3bbeaf0302cb0c31340ebd6075487939aa1fe3b379d1a8784ef852b679940e
+      sha256: "9f3c00be2ef9b76a95d94ac5119fb843dca6f2c69e6c9968f6f2b6c9e7afbdeb"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.15"
+    version: "2.4.0"
   visibility_detector:
     dependency: "direct main"
     description:
