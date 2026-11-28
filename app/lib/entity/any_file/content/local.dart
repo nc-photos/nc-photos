@@ -135,10 +135,19 @@ class AnyFileLocalMetadataGetter implements AnyFileMetadataGetter {
   @override
   Future<Duration?> get duration => Future.value(null);
 
+  @override
+  Future<bool?> get motionPhoto =>
+      _ensureMetadata().then((e) => e?.xmp?.motionPhoto);
+
   Future<Metadata?> _ensureMetadata() {
     if (_metadataTask == null) {
       _metadataTask = Completer();
-      _loadMetadata().then(_metadataTask!.complete);
+      _loadMetadata().then(
+        _metadataTask!.complete,
+        onError: (e, stackTrace) {
+          _metadataTask!.completeError(e, stackTrace);
+        },
+      );
     }
     return _metadataTask!.future;
   }

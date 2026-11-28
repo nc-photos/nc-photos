@@ -202,6 +202,7 @@ abstract class $_PageStateCopyWithWorker {
     double? itemHeight,
     bool? hasLoaded,
     bool? shouldPlayLivePhoto,
+    LivePhotoType? livePhotoType,
   });
 }
 
@@ -213,6 +214,7 @@ class _$_PageStateCopyWithWorkerImpl implements $_PageStateCopyWithWorker {
     dynamic itemHeight = copyWithNull,
     dynamic hasLoaded,
     dynamic shouldPlayLivePhoto,
+    dynamic livePhotoType = copyWithNull,
   }) {
     return _PageState(
       itemHeight: itemHeight == copyWithNull
@@ -221,6 +223,9 @@ class _$_PageStateCopyWithWorkerImpl implements $_PageStateCopyWithWorker {
       hasLoaded: hasLoaded as bool? ?? that.hasLoaded,
       shouldPlayLivePhoto:
           shouldPlayLivePhoto as bool? ?? that.shouldPlayLivePhoto,
+      livePhotoType: livePhotoType == copyWithNull
+          ? that.livePhotoType
+          : livePhotoType as LivePhotoType?,
     );
   }
 
@@ -293,7 +298,7 @@ extension _$_StateToString on _State {
 extension _$_PageStateToString on _PageState {
   String _$toString() {
     // ignore: unnecessary_string_interpolations
-    return "_PageState {itemHeight: ${itemHeight == null ? null : "${itemHeight!.toStringAsFixed(3)}"}, hasLoaded: $hasLoaded, shouldPlayLivePhoto: $shouldPlayLivePhoto}";
+    return "_PageState {itemHeight: ${itemHeight == null ? null : "${itemHeight!.toStringAsFixed(3)}"}, hasLoaded: $hasLoaded, shouldPlayLivePhoto: $shouldPlayLivePhoto, livePhotoType: ${livePhotoType == null ? null : "${livePhotoType!.name}"}}";
   }
 }
 
@@ -406,6 +411,13 @@ extension _$_PlayLivePhotoToString on _PlayLivePhoto {
   String _$toString() {
     // ignore: unnecessary_string_interpolations
     return "_PlayLivePhoto {afId: $afId}";
+  }
+}
+
+extension _$_LivePhotoTypeLoadedToString on _LivePhotoTypeLoaded {
+  String _$toString() {
+    // ignore: unnecessary_string_interpolations
+    return "_LivePhotoTypeLoaded {afId: $afId, type: ${type.name}}";
   }
 }
 

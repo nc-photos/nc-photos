@@ -126,6 +126,7 @@ class _PageState {
     required this.itemHeight,
     required this.hasLoaded,
     required this.shouldPlayLivePhoto,
+    this.livePhotoType,
   });
 
   factory _PageState.create() {
@@ -142,6 +143,7 @@ class _PageState {
   final double? itemHeight;
   final bool hasLoaded;
   final bool shouldPlayLivePhoto;
+  final LivePhotoType? livePhotoType;
 }
 
 sealed class _Event {}
@@ -299,6 +301,17 @@ class _PlayLivePhoto implements _Event {
   String toString() => _$toString();
 
   final String afId;
+}
+
+@toString
+class _LivePhotoTypeLoaded implements _Event {
+  const _LivePhotoTypeLoaded(this.afId, this.type);
+
+  @override
+  String toString() => _$toString();
+
+  final String afId;
+  final LivePhotoType type;
 }
 
 @toString

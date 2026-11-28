@@ -147,6 +147,36 @@ class Xmp with EquatableMixin {
         : Duration(milliseconds: int.parse(data["Duration"]));
   }
 
+  // 0: Indicates that the file shouldn't be treated as a Motion Photo.
+  // 1: Indicates that the file should be treated as a Motion Photo.
+  //
+  // All other values are undefined and are treated equivalently to 0.
+  //
+  // If the value is zero or negative, then the file is always treated as a
+  // non-Motion Photo, even if a video is in fact appended to the file.
+  //
+  // Since XMP is carried over by most well behaved editors, still image files
+  // may still have a residual value of 1 for this field even though the
+  // appended video has been stripped. This field is therefore not definitive
+  // and readers must always confirm that a video is present.
+  //
+  // See: https://developer.android.com/media/platform/motion-photo-format
+  bool? get motionPhoto => data["MotionPhoto"] == "1";
+
+  // Indicates the file format version of the Motion Photo. This specification
+  // defines version "1".
+  int? get motionPhotoVersion => data["MotionPhotoVersion"] == null
+      ? null
+      : int.tryParse(data["MotionPhotoVersion"]);
+
+  // Long value representing the presentation timestamp (in microseconds) of the
+  // video frame corresponding to the image still. Value can be -1 to denote
+  // unset/unspecified.
+  int? get motionPhotoPresentationTimestampUs =>
+      data["MotionPhotoPresentationTimestampUs"] == null
+      ? null
+      : int.tryParse(data["MotionPhotoPresentationTimestampUs"]);
+
   @override
   List<Object?> get props => [data];
 

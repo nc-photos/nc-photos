@@ -229,6 +229,12 @@ class AnyFileNextcloudMetadataGetter implements AnyFileMetadataGetter {
     return file?.metadata?.xmp?.duration;
   }
 
+  @override
+  Future<bool?> get motionPhoto async {
+    final file = await _ensureFile();
+    return file?.metadata?.xmp?.motionPhoto;
+  }
+
   Future<File?> _ensureFile() async {
     if (_initCompleter == null) {
       _initCompleter = Completer();

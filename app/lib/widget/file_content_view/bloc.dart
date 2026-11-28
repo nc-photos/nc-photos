@@ -7,6 +7,7 @@ class _Bloc extends Bloc<_Event, _State> with BlocLogger {
     required this.account,
     required this.file,
     required bool shouldPlayLivePhoto,
+    required LivePhotoType? livePhotoType,
     required bool canZoom,
     required bool canPlay,
     required bool canLoop,
@@ -17,6 +18,7 @@ class _Bloc extends Bloc<_Event, _State> with BlocLogger {
   }) : super(
          _State.init(
            shouldPlayLivePhoto: shouldPlayLivePhoto,
+           livePhotoType: livePhotoType,
            canZoom: canZoom,
            canPlay: canPlay,
            canLoop: canLoop,
@@ -45,6 +47,7 @@ class _Bloc extends Bloc<_Event, _State> with BlocLogger {
     on<_SetOnTapAtCallback>(_onSetOnTapAtCallback);
     on<_SetOnLongPressStartAtCallback>(_onSetOnLongPressStartAtCallback);
     on<_SetFrameBuilderCallback>(_onSetFrameBuilderCallback);
+    on<_SetLivePhotoType>(_onSetLivePhotoType);
 
     on<_SetLivePhotoLoadFailed>(_onSetLivePhotoLoadFailed);
 
@@ -217,6 +220,11 @@ class _Bloc extends Bloc<_Event, _State> with BlocLogger {
   void _onSetFrameBuilderCallback(_SetFrameBuilderCallback ev, _Emitter emit) {
     _log.info(ev);
     emit(state.copyWith(frameBuilder: ev.value));
+  }
+
+  void _onSetLivePhotoType(_SetLivePhotoType ev, _Emitter emit) {
+    _log.info(ev);
+    emit(state.copyWith(livePhotoType: ev.value));
   }
 
   void _onSetLivePhotoLoadFailed(_SetLivePhotoLoadFailed ev, _Emitter emit) {

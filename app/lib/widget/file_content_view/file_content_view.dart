@@ -14,7 +14,6 @@ import 'package:nc_photos/entity/any_file/any_file.dart';
 import 'package:nc_photos/entity/any_file/presenter/factory.dart';
 import 'package:nc_photos/entity/file_util.dart' as file_util;
 import 'package:nc_photos/k.dart' as k;
-import 'package:nc_photos/live_photo_util.dart';
 import 'package:nc_photos/snack_bar_manager.dart';
 import 'package:nc_photos/widget/disposable.dart';
 import 'package:nc_photos/widget/live_photo_viewer.dart';
@@ -37,6 +36,7 @@ class FileContentView extends StatefulWidget {
     super.key,
     required this.file,
     required this.shouldPlayLivePhoto,
+    this.livePhotoType,
     this.canZoom = true,
     this.canPlay = true,
     this.canLoop = true,
@@ -56,6 +56,7 @@ class FileContentView extends StatefulWidget {
 
   final AnyFile file;
   final bool shouldPlayLivePhoto;
+  final LivePhotoType? livePhotoType;
   final bool canZoom;
   final bool canPlay;
   final bool canLoop;
@@ -79,6 +80,7 @@ class _FileContentViewState extends State<FileContentView> {
       account: context.read<AccountController>().account,
       file: widget.file,
       shouldPlayLivePhoto: widget.shouldPlayLivePhoto,
+      livePhotoType: widget.livePhotoType,
       canZoom: widget.canZoom,
       canPlay: widget.canPlay,
       canLoop: widget.canLoop,
@@ -179,6 +181,9 @@ class _FileContentViewState extends State<FileContentView> {
     if (widget.frameBuilder != oldWidget.frameBuilder) {
       _bloc.add(_SetFrameBuilderCallback(widget.frameBuilder));
     }
+    if (widget.livePhotoType != oldWidget.livePhotoType) {
+      _bloc.add(_SetLivePhotoType(widget.livePhotoType));
+    }
   }
 
   late final _Bloc _bloc;
@@ -192,13 +197,15 @@ class _WrappedFileContentView extends StatelessWidget {
   Widget build(BuildContext context) {
     final file = context.bloc.file;
     if (file_util.isSupportedImageMime(file.mime ?? "")) {
-      return _BlocSelector(
-        selector: (state) => state.shouldPlayLivePhoto,
-        builder: (context, shouldPlayLivePhoto) {
-          if (shouldPlayLivePhoto) {
-            final livePhotoType = getLivePhotoTypeFromFile(file);
-            if (livePhotoType != null) {
-              return _LivePhotoPageContentView(livePhotoType: livePhotoType);
+      return _BlocBuilder(
+        buildWhen: (previous, current) =>
+            previous.shouldPlayLivePhoto != current.shouldPlayLivePhoto,
+        builder: (context, state) {
+          if (state.shouldPlayLivePhoto) {
+            if (state.livePhotoType != null) {
+              return _LivePhotoPageContentView(
+                livePhotoType: state.livePhotoType!,
+              );
             } else {
               _log.warning("[build] Not a live photo");
               return const _PhotoPageContentView();

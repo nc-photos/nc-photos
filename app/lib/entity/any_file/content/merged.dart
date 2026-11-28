@@ -73,6 +73,9 @@ class AnyFileMergedMetadataGetter implements AnyFileMetadataGetter {
          (file.provider as AnyFileMergedProvider).asRemoteFile(),
          c: c,
          account: account,
+       ),
+       _localDelegate = AnyFileLocalMetadataGetter(
+         (file.provider as AnyFileMergedProvider).asLocalFile(),
        );
 
   @override
@@ -120,7 +123,11 @@ class AnyFileMergedMetadataGetter implements AnyFileMetadataGetter {
   @override
   Future<Duration?> get duration => _delegate.duration;
 
+  @override
+  Future<bool?> get motionPhoto => _localDelegate.motionPhoto;
+
   final AnyFileMetadataGetter _delegate;
+  final AnyFileMetadataGetter _localDelegate;
 }
 
 class AnyFileMergedTagGetter implements AnyFileTagGetter {

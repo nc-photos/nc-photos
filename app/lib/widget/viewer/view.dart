@@ -359,6 +359,8 @@ class _PageViewState extends State<_PageView> {
                                     .fileStates[widget.afId]
                                     ?.shouldPlayLivePhoto ??
                                 false,
+                            livePhotoType:
+                                state.fileStates[widget.afId]?.livePhotoType,
                             canZoom: !state.isDetailPaneActive,
                             canPlay: !state.isDetailPaneActive,
                             isPlayControlVisible:

@@ -27,7 +27,7 @@ class LoadMetadata {
       mime: file.mime ?? "",
       reader: () => exiv2.readBuffer(
         binary,
-        isReadXmp: file_util.isSupportedVideoMime(file.mime ?? ""),
+        isReadXmp: true,
       ),
       logTag: file.displayPath,
     );

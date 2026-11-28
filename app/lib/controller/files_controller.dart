@@ -704,7 +704,7 @@ class FilesController {
           fdDateTime: overrideDateTime?.obj,
           fdIsFavorite: isFavorite,
         );
-        if (OrNull.isSetNull(overrideDateTime)) {
+        if (OrNull.isSetNull(overrideDateTime) || metadata != null) {
           outdated.add(f.fdId);
         }
       }

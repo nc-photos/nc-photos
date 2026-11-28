@@ -23,6 +23,7 @@ abstract class $_StateCopyWithWorker {
     bool? isZoomed,
     bool? isPlaying,
     double? contentHeight,
+    LivePhotoType? livePhotoType,
     double? videoAspectRatio,
     Duration? videoDuration,
     bool? videoIsLooping,
@@ -49,6 +50,7 @@ class _$_StateCopyWithWorkerImpl implements $_StateCopyWithWorker {
     dynamic isZoomed,
     dynamic isPlaying,
     dynamic contentHeight = copyWithNull,
+    dynamic livePhotoType = copyWithNull,
     dynamic videoAspectRatio,
     dynamic videoDuration,
     dynamic videoIsLooping,
@@ -73,6 +75,9 @@ class _$_StateCopyWithWorkerImpl implements $_StateCopyWithWorker {
       contentHeight: contentHeight == copyWithNull
           ? that.contentHeight
           : contentHeight as double?,
+      livePhotoType: livePhotoType == copyWithNull
+          ? that.livePhotoType
+          : livePhotoType as LivePhotoType?,
       videoAspectRatio: videoAspectRatio as double? ?? that.videoAspectRatio,
       videoDuration: videoDuration as Duration? ?? that.videoDuration,
       videoIsLooping: videoIsLooping as bool? ?? that.videoIsLooping,
@@ -140,7 +145,7 @@ extension _$_BlocNpLog on _Bloc {
 extension _$_StateToString on _State {
   String _$toString() {
     // ignore: unnecessary_string_interpolations
-    return "_State {shouldPlayLivePhoto: $shouldPlayLivePhoto, canZoom: $canZoom, canPlay: $canPlay, canLoop: $canLoop, isPlayControlVisible: $isPlayControlVisible, isLoaded: $isLoaded, isZoomed: $isZoomed, isPlaying: $isPlaying, contentHeight: ${contentHeight == null ? null : "${contentHeight!.toStringAsFixed(3)}"}, videoAspectRatio: ${videoAspectRatio.toStringAsFixed(3)}, videoDuration: $videoDuration, videoIsLooping: $videoIsLooping, videoVolume: ${videoVolume.toStringAsFixed(3)}, onTapAt: $onTapAt, onLongPressStartAt: $onLongPressStartAt, frameBuilder: $frameBuilder, error: $error, loadError: $loadError}";
+    return "_State {shouldPlayLivePhoto: $shouldPlayLivePhoto, canZoom: $canZoom, canPlay: $canPlay, canLoop: $canLoop, isPlayControlVisible: $isPlayControlVisible, isLoaded: $isLoaded, isZoomed: $isZoomed, isPlaying: $isPlaying, contentHeight: ${contentHeight == null ? null : "${contentHeight!.toStringAsFixed(3)}"}, livePhotoType: ${livePhotoType == null ? null : "${livePhotoType!.name}"}, videoAspectRatio: ${videoAspectRatio.toStringAsFixed(3)}, videoDuration: $videoDuration, videoIsLooping: $videoIsLooping, videoVolume: ${videoVolume.toStringAsFixed(3)}, onTapAt: $onTapAt, onLongPressStartAt: $onLongPressStartAt, frameBuilder: $frameBuilder, error: $error, loadError: $loadError}";
   }
 }
 
@@ -261,6 +266,13 @@ extension _$_SetFrameBuilderCallbackToString on _SetFrameBuilderCallback {
   String _$toString() {
     // ignore: unnecessary_string_interpolations
     return "_SetFrameBuilderCallback {value: $value}";
+  }
+}
+
+extension _$_SetLivePhotoTypeToString on _SetLivePhotoType {
+  String _$toString() {
+    // ignore: unnecessary_string_interpolations
+    return "_SetLivePhotoType {value: ${value == null ? null : "${value!.name}"}}";
   }
 }
 

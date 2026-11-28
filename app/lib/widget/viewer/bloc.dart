@@ -44,6 +44,7 @@ class _Bloc extends Bloc<_Event, _State>
     on<_SetBottomAppBarButtons>(_onBottomAppBarButtons);
     on<_PauseLivePhoto>(_onPauseLivePhoto);
     on<_PlayLivePhoto>(_onPlayLivePhoto);
+    on<_LivePhotoTypeLoaded>(_onLivePhotoTypeLoaded);
     on<_Unfavorite>(_onUnfavorite);
     on<_Favorite>(_onFavorite);
     on<_Unarchive>(_onUnarchive);
@@ -235,6 +236,8 @@ class _Bloc extends Bloc<_Event, _State>
       );
       if (file == null) {
         anyFilesController.queryByAfId([afId]);
+      } else {
+        _loadLivePhotoType(afId, file);
       }
     }
   }
@@ -326,6 +329,13 @@ class _Bloc extends Bloc<_Event, _State>
       );
     }
     emit(newState);
+    final file = newState.currentFile;
+    if (file != null) {
+      final afId = newState.pageAfIdMap[newState.index];
+      if (afId != null) {
+        _loadLivePhotoType(afId, file);
+      }
+    }
   }
 
   void _onNewPageContent(_NewPageContent ev, _Emitter emit) {
@@ -397,6 +407,11 @@ class _Bloc extends Bloc<_Event, _State>
   void _onPlayLivePhoto(_PlayLivePhoto ev, _Emitter emit) {
     _log.info(ev);
     _updateFileState(ev.afId, emit, shouldPlayLivePhoto: true);
+  }
+
+  void _onLivePhotoTypeLoaded(_LivePhotoTypeLoaded ev, _Emitter emit) {
+    _log.info(ev);
+    _updateFileState(ev.afId, emit, livePhotoType: ev.type);
   }
 
   void _onUnfavorite(_Unfavorite ev, _Emitter emit) {
@@ -750,6 +765,7 @@ class _Bloc extends Bloc<_Event, _State>
     double? itemHeight,
     bool? hasLoaded,
     bool? shouldPlayLivePhoto,
+    LivePhotoType? livePhotoType,
   }) {
     final newStates = Map.of(state.fileStates);
     var newState = state.fileStates[afId] ?? _PageState.create();
@@ -761,11 +777,43 @@ class _Bloc extends Bloc<_Event, _State>
       // we don't support resetting itemHeight to null
       newState = newState.copyWith(itemHeight: itemHeight);
     }
+    if (livePhotoType != null) {
+      newState = newState.copyWith(livePhotoType: livePhotoType);
+    }
     newStates[afId] = newState;
     if (afId == state.currentFile?.id) {
       emit(state.copyWith(fileStates: newStates, currentFileState: newState));
     } else {
       emit(state.copyWith(fileStates: newStates));
+    }
+  }
+
+  Future<void> _loadLivePhotoType(String afId, AnyFile file) async {
+    if (_livePhotoTypeTaskIds.contains(afId)) {
+      return;
+    }
+    if (!file_util.isSupportedImageMime(file.mime ?? "")) {
+      return;
+    }
+    _livePhotoTypeTaskIds.add(afId);
+    try {
+      final type = await readLivePhotoTypeFromFile(
+        file,
+        metadataGetter: AnyFileContentGetterFactory.metadata(
+          file,
+          c: _c,
+          account: account,
+        ),
+      );
+      if (type != null && !isClosed) {
+        add(_LivePhotoTypeLoaded(afId, type));
+      }
+    } catch (e, stackTrace) {
+      _log.warning(
+        "[_loadLivePhotoType] Failed while loading live photo type: ${file.logTag}",
+        e,
+        stackTrace,
+      );
     }
   }
 
@@ -791,4 +839,6 @@ class _Bloc extends Bloc<_Event, _State>
   StreamSubscription? _collectionItemsSubscription;
   var _isHandlingError = false;
   var _isPopped = false;
+
+  final _livePhotoTypeTaskIds = <String>{};
 }
