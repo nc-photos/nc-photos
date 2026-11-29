@@ -1826,6 +1826,17 @@ class $ImagesTable extends Images with TableInfo<$ImagesTable, Image> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _xmpVersionMeta = const VerificationMeta(
+    'xmpVersion',
+  );
+  @override
+  late final GeneratedColumn<int> xmpVersion = GeneratedColumn<int>(
+    'xmp_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime?, DateTime>
   dateTimeOriginal = GeneratedColumn<DateTime>(
@@ -1845,6 +1856,7 @@ class $ImagesTable extends Images with TableInfo<$ImagesTable, Image> {
     exifRaw,
     xmpRaw,
     src,
+    xmpVersion,
     dateTimeOriginal,
   ];
   @override
@@ -1904,6 +1916,12 @@ class $ImagesTable extends Images with TableInfo<$ImagesTable, Image> {
         src.isAcceptableOrUnknown(data['src']!, _srcMeta),
       );
     }
+    if (data.containsKey('xmp_version')) {
+      context.handle(
+        _xmpVersionMeta,
+        xmpVersion.isAcceptableOrUnknown(data['xmp_version']!, _xmpVersionMeta),
+      );
+    }
     return context;
   }
 
@@ -1947,6 +1965,10 @@ class $ImagesTable extends Images with TableInfo<$ImagesTable, Image> {
         DriftSqlType.int,
         data['${effectivePrefix}src'],
       ),
+      xmpVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}xmp_version'],
+      ),
       dateTimeOriginal: $ImagesTable.$converterdateTimeOriginaln.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.dateTime,
@@ -1978,6 +2000,7 @@ class Image extends DataClass implements Insertable<Image> {
   final String? exifRaw;
   final String? xmpRaw;
   final int? src;
+  final int? xmpVersion;
   final DateTime? dateTimeOriginal;
   const Image({
     required this.accountFile,
@@ -1988,6 +2011,7 @@ class Image extends DataClass implements Insertable<Image> {
     this.exifRaw,
     this.xmpRaw,
     this.src,
+    this.xmpVersion,
     this.dateTimeOriginal,
   });
   @override
@@ -2017,6 +2041,9 @@ class Image extends DataClass implements Insertable<Image> {
     if (!nullToAbsent || src != null) {
       map['src'] = Variable<int>(src);
     }
+    if (!nullToAbsent || xmpVersion != null) {
+      map['xmp_version'] = Variable<int>(xmpVersion);
+    }
     if (!nullToAbsent || dateTimeOriginal != null) {
       map['date_time_original'] = Variable<DateTime>(
         $ImagesTable.$converterdateTimeOriginaln.toSql(dateTimeOriginal),
@@ -2045,6 +2072,9 @@ class Image extends DataClass implements Insertable<Image> {
           ? const Value.absent()
           : Value(xmpRaw),
       src: src == null && nullToAbsent ? const Value.absent() : Value(src),
+      xmpVersion: xmpVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(xmpVersion),
       dateTimeOriginal: dateTimeOriginal == null && nullToAbsent
           ? const Value.absent()
           : Value(dateTimeOriginal),
@@ -2065,6 +2095,7 @@ class Image extends DataClass implements Insertable<Image> {
       exifRaw: serializer.fromJson<String?>(json['exifRaw']),
       xmpRaw: serializer.fromJson<String?>(json['xmpRaw']),
       src: serializer.fromJson<int?>(json['src']),
+      xmpVersion: serializer.fromJson<int?>(json['xmpVersion']),
       dateTimeOriginal: serializer.fromJson<DateTime?>(
         json['dateTimeOriginal'],
       ),
@@ -2082,6 +2113,7 @@ class Image extends DataClass implements Insertable<Image> {
       'exifRaw': serializer.toJson<String?>(exifRaw),
       'xmpRaw': serializer.toJson<String?>(xmpRaw),
       'src': serializer.toJson<int?>(src),
+      'xmpVersion': serializer.toJson<int?>(xmpVersion),
       'dateTimeOriginal': serializer.toJson<DateTime?>(dateTimeOriginal),
     };
   }
@@ -2095,6 +2127,7 @@ class Image extends DataClass implements Insertable<Image> {
     Value<String?> exifRaw = const Value.absent(),
     Value<String?> xmpRaw = const Value.absent(),
     Value<int?> src = const Value.absent(),
+    Value<int?> xmpVersion = const Value.absent(),
     Value<DateTime?> dateTimeOriginal = const Value.absent(),
   }) => Image(
     accountFile: accountFile ?? this.accountFile,
@@ -2105,6 +2138,7 @@ class Image extends DataClass implements Insertable<Image> {
     exifRaw: exifRaw.present ? exifRaw.value : this.exifRaw,
     xmpRaw: xmpRaw.present ? xmpRaw.value : this.xmpRaw,
     src: src.present ? src.value : this.src,
+    xmpVersion: xmpVersion.present ? xmpVersion.value : this.xmpVersion,
     dateTimeOriginal: dateTimeOriginal.present
         ? dateTimeOriginal.value
         : this.dateTimeOriginal,
@@ -2123,6 +2157,9 @@ class Image extends DataClass implements Insertable<Image> {
       exifRaw: data.exifRaw.present ? data.exifRaw.value : this.exifRaw,
       xmpRaw: data.xmpRaw.present ? data.xmpRaw.value : this.xmpRaw,
       src: data.src.present ? data.src.value : this.src,
+      xmpVersion: data.xmpVersion.present
+          ? data.xmpVersion.value
+          : this.xmpVersion,
       dateTimeOriginal: data.dateTimeOriginal.present
           ? data.dateTimeOriginal.value
           : this.dateTimeOriginal,
@@ -2140,6 +2177,7 @@ class Image extends DataClass implements Insertable<Image> {
           ..write('exifRaw: $exifRaw, ')
           ..write('xmpRaw: $xmpRaw, ')
           ..write('src: $src, ')
+          ..write('xmpVersion: $xmpVersion, ')
           ..write('dateTimeOriginal: $dateTimeOriginal')
           ..write(')'))
         .toString();
@@ -2155,6 +2193,7 @@ class Image extends DataClass implements Insertable<Image> {
     exifRaw,
     xmpRaw,
     src,
+    xmpVersion,
     dateTimeOriginal,
   );
   @override
@@ -2169,6 +2208,7 @@ class Image extends DataClass implements Insertable<Image> {
           other.exifRaw == this.exifRaw &&
           other.xmpRaw == this.xmpRaw &&
           other.src == this.src &&
+          other.xmpVersion == this.xmpVersion &&
           other.dateTimeOriginal == this.dateTimeOriginal);
 }
 
@@ -2181,6 +2221,7 @@ class ImagesCompanion extends UpdateCompanion<Image> {
   final Value<String?> exifRaw;
   final Value<String?> xmpRaw;
   final Value<int?> src;
+  final Value<int?> xmpVersion;
   final Value<DateTime?> dateTimeOriginal;
   const ImagesCompanion({
     this.accountFile = const Value.absent(),
@@ -2191,6 +2232,7 @@ class ImagesCompanion extends UpdateCompanion<Image> {
     this.exifRaw = const Value.absent(),
     this.xmpRaw = const Value.absent(),
     this.src = const Value.absent(),
+    this.xmpVersion = const Value.absent(),
     this.dateTimeOriginal = const Value.absent(),
   });
   ImagesCompanion.insert({
@@ -2202,6 +2244,7 @@ class ImagesCompanion extends UpdateCompanion<Image> {
     this.exifRaw = const Value.absent(),
     this.xmpRaw = const Value.absent(),
     this.src = const Value.absent(),
+    this.xmpVersion = const Value.absent(),
     this.dateTimeOriginal = const Value.absent(),
   }) : lastUpdated = Value(lastUpdated);
   static Insertable<Image> custom({
@@ -2213,6 +2256,7 @@ class ImagesCompanion extends UpdateCompanion<Image> {
     Expression<String>? exifRaw,
     Expression<String>? xmpRaw,
     Expression<int>? src,
+    Expression<int>? xmpVersion,
     Expression<DateTime>? dateTimeOriginal,
   }) {
     return RawValuesInsertable({
@@ -2224,6 +2268,7 @@ class ImagesCompanion extends UpdateCompanion<Image> {
       if (exifRaw != null) 'exif_raw': exifRaw,
       if (xmpRaw != null) 'xmp_raw': xmpRaw,
       if (src != null) 'src': src,
+      if (xmpVersion != null) 'xmp_version': xmpVersion,
       if (dateTimeOriginal != null) 'date_time_original': dateTimeOriginal,
     });
   }
@@ -2237,6 +2282,7 @@ class ImagesCompanion extends UpdateCompanion<Image> {
     Value<String?>? exifRaw,
     Value<String?>? xmpRaw,
     Value<int?>? src,
+    Value<int?>? xmpVersion,
     Value<DateTime?>? dateTimeOriginal,
   }) {
     return ImagesCompanion(
@@ -2248,6 +2294,7 @@ class ImagesCompanion extends UpdateCompanion<Image> {
       exifRaw: exifRaw ?? this.exifRaw,
       xmpRaw: xmpRaw ?? this.xmpRaw,
       src: src ?? this.src,
+      xmpVersion: xmpVersion ?? this.xmpVersion,
       dateTimeOriginal: dateTimeOriginal ?? this.dateTimeOriginal,
     );
   }
@@ -2281,6 +2328,9 @@ class ImagesCompanion extends UpdateCompanion<Image> {
     if (src.present) {
       map['src'] = Variable<int>(src.value);
     }
+    if (xmpVersion.present) {
+      map['xmp_version'] = Variable<int>(xmpVersion.value);
+    }
     if (dateTimeOriginal.present) {
       map['date_time_original'] = Variable<DateTime>(
         $ImagesTable.$converterdateTimeOriginaln.toSql(dateTimeOriginal.value),
@@ -2300,6 +2350,7 @@ class ImagesCompanion extends UpdateCompanion<Image> {
           ..write('exifRaw: $exifRaw, ')
           ..write('xmpRaw: $xmpRaw, ')
           ..write('src: $src, ')
+          ..write('xmpVersion: $xmpVersion, ')
           ..write('dateTimeOriginal: $dateTimeOriginal')
           ..write(')'))
         .toString();
@@ -11071,6 +11122,7 @@ typedef $$ImagesTableCreateCompanionBuilder = ImagesCompanion Function({
   Value<String?> exifRaw,
   Value<String?> xmpRaw,
   Value<int?> src,
+  Value<int?> xmpVersion,
   Value<DateTime?> dateTimeOriginal,
 });
 typedef $$ImagesTableUpdateCompanionBuilder = ImagesCompanion Function({
@@ -11082,6 +11134,7 @@ typedef $$ImagesTableUpdateCompanionBuilder = ImagesCompanion Function({
   Value<String?> exifRaw,
   Value<String?> xmpRaw,
   Value<int?> src,
+  Value<int?> xmpVersion,
   Value<DateTime?> dateTimeOriginal,
 });
 
@@ -11148,6 +11201,11 @@ class $$ImagesTableFilterComposer extends Composer<_$SqliteDb, $ImagesTable> {
 
   ColumnFilters<int> get src => $composableBuilder(
     column: $table.src,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get xmpVersion => $composableBuilder(
+    column: $table.xmpVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11224,6 +11282,11 @@ class $$ImagesTableOrderingComposer extends Composer<_$SqliteDb, $ImagesTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get xmpVersion => $composableBuilder(
+    column: $table.xmpVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get dateTimeOriginal => $composableBuilder(
     column: $table.dateTimeOriginal,
     builder: (column) => ColumnOrderings(column),
@@ -11285,6 +11348,11 @@ class $$ImagesTableAnnotationComposer
 
   GeneratedColumn<int> get src =>
       $composableBuilder(column: $table.src, builder: (column) => column);
+
+  GeneratedColumn<int> get xmpVersion => $composableBuilder(
+    column: $table.xmpVersion,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<DateTime?, DateTime> get dateTimeOriginal =>
       $composableBuilder(
@@ -11352,6 +11420,7 @@ class $$ImagesTableTableManager
                 Value<String?> exifRaw = const Value.absent(),
                 Value<String?> xmpRaw = const Value.absent(),
                 Value<int?> src = const Value.absent(),
+                Value<int?> xmpVersion = const Value.absent(),
                 Value<DateTime?> dateTimeOriginal = const Value.absent(),
               }) => ImagesCompanion(
                 accountFile: accountFile,
@@ -11362,6 +11431,7 @@ class $$ImagesTableTableManager
                 exifRaw: exifRaw,
                 xmpRaw: xmpRaw,
                 src: src,
+                xmpVersion: xmpVersion,
                 dateTimeOriginal: dateTimeOriginal,
               ),
           createCompanionCallback:
@@ -11374,6 +11444,7 @@ class $$ImagesTableTableManager
                 Value<String?> exifRaw = const Value.absent(),
                 Value<String?> xmpRaw = const Value.absent(),
                 Value<int?> src = const Value.absent(),
+                Value<int?> xmpVersion = const Value.absent(),
                 Value<DateTime?> dateTimeOriginal = const Value.absent(),
               }) => ImagesCompanion.insert(
                 accountFile: accountFile,
@@ -11384,6 +11455,7 @@ class $$ImagesTableTableManager
                 exifRaw: exifRaw,
                 xmpRaw: xmpRaw,
                 src: src,
+                xmpVersion: xmpVersion,
                 dateTimeOriginal: dateTimeOriginal,
               ),
           withReferenceMapper: (p0) => p0

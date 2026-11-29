@@ -39,7 +39,7 @@ class SqliteDb extends _$SqliteDb {
   static late final SqliteDb inst;
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -156,6 +156,9 @@ class SqliteDb extends _$SqliteDb {
             await m.createTable(imageLocationIds);
             await m.createTable(imageLocationNames);
             await _createIndexV10(m);
+          }
+          if (from < 11) {
+            await m.addColumn(images, images.xmpVersion);
           }
         });
       } catch (e, stackTrace) {

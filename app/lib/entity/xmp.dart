@@ -181,4 +181,6 @@ class Xmp with EquatableMixin {
   List<Object?> get props => [data];
 
   final Map<String, dynamic> data;
+
+  static const version = 1;
 }

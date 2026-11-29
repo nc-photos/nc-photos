@@ -162,6 +162,7 @@ abstract class FileConverter {
         xmpRaw: Value(m.xmp?.let((j) => jsonEncode(j))),
         dateTimeOriginal: Value(m.dateTime),
         src: Value(m.src),
+        xmpVersion: Value(m.xmpVersion),
       ),
     );
     final sqlImageLocation = file.location?.let(
@@ -256,6 +257,7 @@ abstract class ImageConverter {
       xmp: src.xmpRaw?.let((e) => jsonDecode(e) as Map).cast<String, dynamic>(),
       dateTime: src.dateTimeOriginal,
       src: src.src,
+      xmpVersion: src.xmpVersion,
     );
   }
 }
