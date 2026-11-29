@@ -917,8 +917,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "0.0.4-nc-photos-2"
-      resolved-ref: e375ac01a837bf470577fa1cabc8bda6650c7d7f
+      ref: "0.0.4-nc-photos-3"
+      resolved-ref: bd9b880b19c6590aa08fd44f50b50bfb018054a4
       url: "https://github.com/nc-photos/flutter_infinite_pageview.git"
     source: git
     version: "0.0.4"
