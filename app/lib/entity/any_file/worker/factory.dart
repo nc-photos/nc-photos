@@ -156,6 +156,27 @@ abstract interface class AnyFileWorkerFactory {
         );
     }
   }
+
+  static AnyFileEnsureXmpWorker ensureXmp(
+    AnyFile file, {
+    required Account account,
+    required DiContainer c,
+    required FilesController filesController,
+  }) {
+    switch (file.provider) {
+      case AnyFileNextcloudProvider _:
+        return AnyFileNextcloudEnsureXmpWorker(
+          file,
+          account: account,
+          c: c,
+          filesController: filesController,
+        );
+      case AnyFileLocalProvider _:
+        return const AnyFileLocalEnsureXmpWorker();
+      case AnyFileMergedProvider _:
+        return const AnyFileMergedEnsureXmpWorker();
+    }
+  }
 }
 
 abstract interface class AnyFileCapabilityWorker {
@@ -200,4 +221,10 @@ abstract interface class AnyFileReplaceWithBackupWorker {
     void Function(String backupFilename)? onBackedUp,
     required bool shouldBackup,
   });
+}
+
+abstract interface class AnyFileEnsureXmpWorker {
+  /// Ensure Xmp data for this file is at least having [minVersion]. Reparse if
+  /// otherwise
+  Future<void> ensure({required int minVersion});
 }

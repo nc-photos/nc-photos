@@ -195,6 +195,7 @@ class FilesController {
     OrNull<DateTime>? overrideDateTime,
     bool? isFavorite,
     OrNull<ImageLocation>? location,
+    OrNull<Metadata>? metadata,
     Exception? Function(List<FileDescriptor> files) errorBuilder =
         UpdatePropertyFailureError.new,
   }) async {
@@ -214,12 +215,13 @@ class FilesController {
           overrideDateTime: overrideDateTime,
           isFavorite: isFavorite,
           location: location,
+          metadata: metadata,
         );
         dataBackups.addAll(result.backup);
         dataOutdated.addAll(result.outdated);
         return value.copyWith(files: result.result);
       });
-      if (overrideDateTime != null || isArchived != null) {
+      if (overrideDateTime != null || isArchived != null || metadata != null) {
         _summaryStreamController.addWithValue((value) {
           final next = Map.of(value.summary.items);
           for (final f in files) {
@@ -239,7 +241,7 @@ class FilesController {
                 next[key] = original.copyWith(count: nextCount);
               }
             }
-            if (dstKey != null) {
+            if (dstKey != null && metadata == null) {
               if (isArchived?.obj == false ||
                   (!f.fdIsArchived && isArchived == null)) {
                 /// file not archived or to be set false
@@ -250,7 +252,8 @@ class FilesController {
                 }
               }
             } else {
-              // unset, need to query again
+              // unset datetime override or changing metadata, need to query
+              // again
               isSummaryOutdated = true;
             }
           }
@@ -265,6 +268,7 @@ class FilesController {
           overrideDateTime: overrideDateTime,
           isFavorite: isFavorite,
           location: location,
+          metadata: metadata,
         );
         timelineBackups.addAll(result.backup);
         timelineOutdated.addAll(result.outdated);
@@ -282,6 +286,7 @@ class FilesController {
           overrideDateTime: overrideDateTime,
           favorite: isFavorite,
           location: location,
+          metadata: metadata,
         );
       } catch (e, stackTrace) {
         _log.severe(

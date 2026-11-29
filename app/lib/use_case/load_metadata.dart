@@ -25,15 +25,16 @@ class LoadMetadata {
   Future<Metadata> loadAnyfile(AnyFile file, Uint8List binary) {
     return _loadMetadata(
       mime: file.mime ?? "",
-      reader: () => exiv2.readBuffer(
-        binary,
-        isReadXmp: true,
-      ),
+      reader: () => exiv2.readBuffer(binary, isReadXmp: true),
       logTag: file.displayPath,
     );
   }
 
-  Future<Metadata> loadRemotefile(Account account, FileDescriptor file) {
+  Future<Metadata> loadRemotefile(
+    Account account,
+    FileDescriptor file, {
+    bool? isReadXmp,
+  }) {
     return _loadMetadata(
       mime: file.fdMime ?? "",
       reader: () => exiv2.readHttp(
@@ -41,7 +42,8 @@ class LoadMetadata {
         httpHeaders: {
           "Authorization": AuthUtil.fromAccount(account).toHeaderValue(),
         },
-        isReadXmp: file_util.isSupportedVideoMime(file.fdMime ?? ""),
+        isReadXmp:
+            isReadXmp ?? file_util.isSupportedVideoMime(file.fdMime ?? ""),
       ),
       logTag: file.strippedPath,
     );

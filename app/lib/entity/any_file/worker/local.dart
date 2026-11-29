@@ -121,6 +121,15 @@ class AnyFileLocalUploadWorker implements AnyFileUploadWorker {
   final AnyFileLocalProvider _provider;
 }
 
+class AnyFileLocalEnsureXmpWorker implements AnyFileEnsureXmpWorker {
+  const AnyFileLocalEnsureXmpWorker();
+
+  @override
+  Future<void> ensure({required int minVersion}) async {
+    // do nothing
+  }
+}
+
 @npLog
 class AnyFileLocalReplaceWithBackupWorker
     implements AnyFileReplaceWithBackupWorker {

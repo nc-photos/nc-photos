@@ -797,6 +797,21 @@ class _Bloc extends Bloc<_Event, _State>
     }
     _livePhotoTypeTaskIds.add(afId);
     try {
+      final xmpEnsurer = AnyFileWorkerFactory.ensureXmp(
+        file,
+        account: account,
+        c: _c,
+        filesController: filesController,
+      );
+      await xmpEnsurer.ensure(minVersion: 1);
+    } catch (e, stackTrace) {
+      _log.warning(
+        "[_loadLivePhotoType] Failed while ensureXmp: ${file.logTag}",
+        e,
+        stackTrace,
+      );
+    }
+    try {
       final type = await readLivePhotoTypeFromFile(
         file,
         metadataGetter: AnyFileContentGetterFactory.metadata(
