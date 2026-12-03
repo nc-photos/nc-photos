@@ -41,7 +41,8 @@ abstract class $_StateCopyWithWorker {
   _State call({
     Map<int, String>? pageAfIdMap,
     Map<String, AnyFile>? anyFiles,
-    Map<String, AnyFile>? mergedAfIdFileMap,
+    Map<String, AnyFile>? fileMapWithCollection,
+    Map<String, String>? rawToMergedAfIdMap,
     Map<String, _PageState>? fileStates,
     int? index,
     AnyFile? currentFile,
@@ -83,7 +84,8 @@ class _$_StateCopyWithWorkerImpl implements $_StateCopyWithWorker {
   _State call({
     dynamic pageAfIdMap,
     dynamic anyFiles,
-    dynamic mergedAfIdFileMap,
+    dynamic fileMapWithCollection,
+    dynamic rawToMergedAfIdMap,
     dynamic fileStates,
     dynamic index,
     dynamic currentFile = copyWithNull,
@@ -119,8 +121,11 @@ class _$_StateCopyWithWorkerImpl implements $_StateCopyWithWorker {
     return _State(
       pageAfIdMap: pageAfIdMap as Map<int, String>? ?? that.pageAfIdMap,
       anyFiles: anyFiles as Map<String, AnyFile>? ?? that.anyFiles,
-      mergedAfIdFileMap:
-          mergedAfIdFileMap as Map<String, AnyFile>? ?? that.mergedAfIdFileMap,
+      fileMapWithCollection:
+          fileMapWithCollection as Map<String, AnyFile>? ??
+          that.fileMapWithCollection,
+      rawToMergedAfIdMap:
+          rawToMergedAfIdMap as Map<String, String>? ?? that.rawToMergedAfIdMap,
       fileStates: fileStates as Map<String, _PageState>? ?? that.fileStates,
       index: index as int? ?? that.index,
       currentFile: currentFile == copyWithNull
@@ -291,7 +296,7 @@ extension _$ViewerContentProviderResultToString on ViewerContentProviderResult {
 extension _$_StateToString on _State {
   String _$toString() {
     // ignore: unnecessary_string_interpolations
-    return "_State {pageAfIdMap: {length: ${pageAfIdMap.length}}, anyFiles: {length: ${anyFiles.length}}, mergedAfIdFileMap: {length: ${mergedAfIdFileMap.length}}, fileStates: {length: ${fileStates.length}}, index: $index, currentFile: $currentFile, currentFileState: $currentFileState, collection: $collection, collectionItemsController: $collectionItemsController, collectionItems: ${collectionItems == null ? null : "{length: ${collectionItems!.length}}"}, isShowDetailPane: $isShowDetailPane, isClosingDetailPane: $isClosingDetailPane, isDetailPaneActive: $isDetailPaneActive, openDetailPaneRequest: $openDetailPaneRequest, closeDetailPane: $closeDetailPane, isZoomed: $isZoomed, isInitialLoad: $isInitialLoad, forwardBound: $forwardBound, backwardBound: $backwardBound, isShowAppBar: $isShowAppBar, appBarButtons: [length: ${appBarButtons.length}], bottomAppBarButtons: [length: ${bottomAppBarButtons.length}], pendingRemoveFile: $pendingRemoveFile, removedAfIds: [length: ${removedAfIds.length}], imageEditorRequest: $imageEditorRequest, imageEnhancerRequest: $imageEnhancerRequest, shareRequest: $shareRequest, startSlideshowRequest: $startSlideshowRequest, slideshowRequest: $slideshowRequest, setAsRequest: $setAsRequest, uploadRequest: $uploadRequest, deleteRequest: $deleteRequest, isBusy: $isBusy, error: $error}";
+    return "_State {pageAfIdMap: {length: ${pageAfIdMap.length}}, anyFiles: {length: ${anyFiles.length}}, fileMapWithCollection: {length: ${fileMapWithCollection.length}}, rawToMergedAfIdMap: {length: ${rawToMergedAfIdMap.length}}, fileStates: {length: ${fileStates.length}}, index: $index, currentFile: $currentFile, currentFileState: $currentFileState, collection: $collection, collectionItemsController: $collectionItemsController, collectionItems: ${collectionItems == null ? null : "{length: ${collectionItems!.length}}"}, isShowDetailPane: $isShowDetailPane, isClosingDetailPane: $isClosingDetailPane, isDetailPaneActive: $isDetailPaneActive, openDetailPaneRequest: $openDetailPaneRequest, closeDetailPane: $closeDetailPane, isZoomed: $isZoomed, isInitialLoad: $isInitialLoad, forwardBound: $forwardBound, backwardBound: $backwardBound, isShowAppBar: $isShowAppBar, appBarButtons: [length: ${appBarButtons.length}], bottomAppBarButtons: [length: ${bottomAppBarButtons.length}], pendingRemoveFile: $pendingRemoveFile, removedAfIds: [length: ${removedAfIds.length}], imageEditorRequest: $imageEditorRequest, imageEnhancerRequest: $imageEnhancerRequest, shareRequest: $shareRequest, startSlideshowRequest: $startSlideshowRequest, slideshowRequest: $slideshowRequest, setAsRequest: $setAsRequest, uploadRequest: $uploadRequest, deleteRequest: $deleteRequest, isBusy: $isBusy, error: $error}";
   }
 }
 

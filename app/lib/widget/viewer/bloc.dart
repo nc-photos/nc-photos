@@ -221,14 +221,15 @@ class _Bloc extends Bloc<_Event, _State>
         ),
       );
     } else {
-      final fileState = state.fileStates[afId] ?? _PageState.create();
-      final file = state.mergedAfIdFileMap[afId];
+      final mergedId = state.toMergedAfId(afId);
+      final fileState = state.fileStates[mergedId] ?? _PageState.create();
+      final file = state.fileMapWithCollection[mergedId];
       emit(
         state.copyWith(
           index: ev.index,
           currentFile: file,
-          fileStates: state.fileStates[afId] == null
-              ? state.fileStates.addedAll({afId: fileState})
+          fileStates: state.fileStates[mergedId] == null
+              ? state.fileStates.addedAll({mergedId: fileState})
               : null,
           currentFileState: fileState,
           isInitialLoad: false,
@@ -237,7 +238,7 @@ class _Bloc extends Bloc<_Event, _State>
       if (file == null) {
         anyFilesController.queryByAfId([afId]);
       } else {
-        _loadLivePhotoType(afId, file);
+        _loadLivePhotoType(mergedId, file);
       }
     }
   }
@@ -283,9 +284,10 @@ class _Bloc extends Bloc<_Event, _State>
       // collection not ready
       return;
     }
-    Map<String, AnyFile> merged;
+    Map<String, AnyFile> fileMapWithCollection;
+    final rawToMergedId = <String, String>{};
     if (collectionId != null) {
-      merged = {
+      fileMapWithCollection = {
         ...state.anyFiles,
         // this is safe because collection does not support local files
         ...state.collectionItems!.map(
@@ -293,48 +295,47 @@ class _Bloc extends Bloc<_Event, _State>
         ),
       };
     } else {
-      merged = {
-        ...state.anyFiles,
-        // make the file accessible via merged id or remote/local id. Needed
-        // for dynamic collections. A workaround but probably safe because
-        // remote/local IDs are also "supposed" to be unique...
-        ...state.anyFiles.entries
-            .where((e) => e.value.provider is AnyFileMergedProvider)
-            .expand((e) {
-              final p = e.value.provider as AnyFileMergedProvider;
-              return [
-                MapEntry(p.remote.id, e.value),
-                MapEntry(p.local.id, e.value),
-              ];
-            })
-            .toMap(),
-      };
+      fileMapWithCollection = {...state.anyFiles};
+      for (final e in state.anyFiles.entries) {
+        final p = e.value.provider;
+        if (p is AnyFileMergedProvider) {
+          rawToMergedId[p.remote.id] = e.key;
+          rawToMergedId[p.local.id] = e.key;
+        }
+      }
     }
-    if (merged.isEmpty) {
-      merged = {initialFile.id: initialFile};
+    if (fileMapWithCollection.isEmpty) {
+      fileMapWithCollection = {initialFile.id: initialFile};
     }
 
-    var newState = state.copyWith(
-      mergedAfIdFileMap: merged,
-      currentFile: merged[state.pageAfIdMap[state.index]],
-    );
+    // convert file states with unmerged keys
+    final fileStates = state.fileStates.keys.any(rawToMergedId.containsKey)
+        ? {
+            for (final e in state.fileStates.entries)
+              rawToMergedId[e.key] ?? e.key: e.value,
+          }
+        : state.fileStates;
     final fileId = state.pageAfIdMap[state.index];
-    if (state.currentFileState == null && fileId != null) {
-      final fileState = state.fileStates[fileId] ?? _PageState.create();
+    final mergedId = fileId == null ? null : (rawToMergedId[fileId] ?? fileId);
+    var newState = state.copyWith(
+      fileMapWithCollection: fileMapWithCollection,
+      rawToMergedAfIdMap: rawToMergedId,
+      fileStates: fileStates,
+      currentFile: fileMapWithCollection[mergedId],
+    );
+    if (state.currentFileState == null && mergedId != null) {
+      final fileState = fileStates[mergedId] ?? _PageState.create();
       newState = newState.copyWith(
-        fileStates: state.fileStates[fileId] == null
-            ? state.fileStates.addedAll({fileId: fileState})
+        fileStates: fileStates[mergedId] == null
+            ? fileStates.addedAll({mergedId: fileState})
             : null,
         currentFileState: fileState,
       );
     }
     emit(newState);
     final file = newState.currentFile;
-    if (file != null) {
-      final afId = newState.pageAfIdMap[newState.index];
-      if (afId != null) {
-        _loadLivePhotoType(afId, file);
-      }
+    if (file != null && mergedId != null) {
+      _loadLivePhotoType(mergedId, file);
     }
   }
 
@@ -416,7 +417,7 @@ class _Bloc extends Bloc<_Event, _State>
 
   void _onUnfavorite(_Unfavorite ev, _Emitter emit) {
     _log.info(ev);
-    final f = state.mergedAfIdFileMap[ev.afId];
+    final f = state.fileOf(ev.afId);
     if (f == null) {
       _log.severe("[_onUnfavorite] file is null: ${ev.afId}");
       return;
@@ -434,7 +435,7 @@ class _Bloc extends Bloc<_Event, _State>
 
   void _onFavorite(_Favorite ev, _Emitter emit) {
     _log.info(ev);
-    final f = state.mergedAfIdFileMap[ev.afId];
+    final f = state.fileOf(ev.afId);
     if (f == null) {
       _log.severe("[_onFavorite] file is null: ${ev.afId}");
       return;
@@ -452,7 +453,7 @@ class _Bloc extends Bloc<_Event, _State>
 
   void _onUnarchive(_Unarchive ev, _Emitter emit) {
     _log.info(ev);
-    final f = state.mergedAfIdFileMap[ev.afId];
+    final f = state.fileOf(ev.afId);
     if (f == null) {
       _log.severe("[_onUnarchive] file is null: ${ev.afId}");
       return;
@@ -471,7 +472,7 @@ class _Bloc extends Bloc<_Event, _State>
 
   void _onArchive(_Archive ev, _Emitter emit) {
     _log.info(ev);
-    final f = state.mergedAfIdFileMap[ev.afId];
+    final f = state.fileOf(ev.afId);
     if (f == null) {
       _log.severe("[_onArchive] file is null: ${ev.afId}");
       return;
@@ -487,7 +488,7 @@ class _Bloc extends Bloc<_Event, _State>
 
   void _onShare(_Share ev, _Emitter emit) {
     _log.info(ev);
-    final f = state.mergedAfIdFileMap[ev.afId];
+    final f = state.fileOf(ev.afId);
     if (f == null) {
       _log.severe("[_onShare] file is null: ${ev.afId}");
       return;
@@ -497,7 +498,7 @@ class _Bloc extends Bloc<_Event, _State>
 
   void _onEdit(_Edit ev, _Emitter emit) {
     _log.info(ev);
-    final f = state.mergedAfIdFileMap[ev.afId];
+    final f = state.fileOf(ev.afId);
     if (f == null) {
       _log.severe("[_onEdit] file is null: ${ev.afId}");
       return;
@@ -507,7 +508,7 @@ class _Bloc extends Bloc<_Event, _State>
 
   void _onEnhance(_Enhance ev, _Emitter emit) {
     _log.info(ev);
-    final f = state.mergedAfIdFileMap[ev.afId];
+    final f = state.fileOf(ev.afId);
     if (f == null) {
       _log.severe("[_onEnhance] file is null: ${ev.afId}");
       return;
@@ -519,7 +520,7 @@ class _Bloc extends Bloc<_Event, _State>
 
   void _onDownload(_Download ev, _Emitter emit) {
     _log.info(ev);
-    final f = state.mergedAfIdFileMap[ev.afId];
+    final f = state.fileOf(ev.afId);
     if (f == null) {
       _log.severe("[_onDownload] file is null: ${ev.afId}");
       return;
@@ -534,7 +535,7 @@ class _Bloc extends Bloc<_Event, _State>
 
   void _onDelete(_Delete ev, _Emitter emit) {
     _log.info(ev);
-    final f = state.mergedAfIdFileMap[ev.afId];
+    final f = state.fileOf(ev.afId);
     if (f == null) {
       _log.severe("[_onDelete] file is null: ${ev.afId}");
       return;
@@ -649,7 +650,7 @@ class _Bloc extends Bloc<_Event, _State>
 
   void _onSetAs(_SetAs ev, _Emitter emit) {
     _log.info(ev);
-    final f = state.mergedAfIdFileMap[ev.afId];
+    final f = state.fileOf(ev.afId);
     if (f == null) {
       _log.severe("[_onSetAs] file is null: ${ev.afId}");
       return;
@@ -660,7 +661,7 @@ class _Bloc extends Bloc<_Event, _State>
 
   void _onUpload(_Upload ev, _Emitter emit) {
     _log.info(ev);
-    final f = state.mergedAfIdFileMap[ev.afId];
+    final f = state.fileOf(ev.afId);
     if (f == null) {
       _log.severe("[_onUpload] file is null: ${ev.afId}");
       return;
@@ -723,13 +724,16 @@ class _Bloc extends Bloc<_Event, _State>
   void _onRemoveFile(_RemoveFile ev, _Emitter emit) {
     _log.info(ev);
     final removePage = state.pageAfIdMap.entries
-        .firstWhereOrNull((e) => e.value == ev.file.id)
+        .firstWhereOrNull((e) => state.toMergedAfId(e.value) == ev.file.id)
         ?.key;
     if (removePage == null) {
       _log.warning("[_onRemoveFile] File id not found: ${ev.file.id}");
       return;
     }
-    contentController.notifyFileRemoved(removePage, ev.file.id);
+    contentController.notifyFileRemoved(
+      removePage,
+      state.pageAfIdMap[removePage]!,
+    );
     final nextPageAfIdMap = <int, String>{};
     for (final e in state.pageAfIdMap.entries) {
       if (e.key < removePage) {
@@ -739,7 +743,9 @@ class _Bloc extends Bloc<_Event, _State>
       }
     }
     final currentPage = state.pageAfIdMap.entries
-        .firstWhereOrNull((e) => e.value == state.currentFile?.id)
+        .firstWhereOrNull(
+          (e) => state.toMergedAfId(e.value) == state.currentFile?.id,
+        )
         ?.key;
     emit(
       state.copyWith(
@@ -768,7 +774,8 @@ class _Bloc extends Bloc<_Event, _State>
     LivePhotoType? livePhotoType,
   }) {
     final newStates = Map.of(state.fileStates);
-    var newState = state.fileStates[afId] ?? _PageState.create();
+    final mergedAfId = state.toMergedAfId(afId);
+    var newState = state.fileStates[mergedAfId] ?? _PageState.create();
     newState = newState.copyWith(
       hasLoaded: hasLoaded,
       shouldPlayLivePhoto: shouldPlayLivePhoto,
@@ -780,8 +787,8 @@ class _Bloc extends Bloc<_Event, _State>
     if (livePhotoType != null) {
       newState = newState.copyWith(livePhotoType: livePhotoType);
     }
-    newStates[afId] = newState;
-    if (afId == state.currentFile?.id) {
+    newStates[mergedAfId] = newState;
+    if (mergedAfId == state.currentFile?.id) {
       emit(state.copyWith(fileStates: newStates, currentFileState: newState));
     } else {
       emit(state.copyWith(fileStates: newStates));

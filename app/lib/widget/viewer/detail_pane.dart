@@ -11,7 +11,7 @@ class _DetailPaneContainer extends StatelessWidget {
       buildWhen: (previous, current) =>
           previous.isShowDetailPane != current.isShowDetailPane ||
           previous.isZoomed != current.isZoomed ||
-          previous.fileStates[afId] != current.fileStates[afId],
+          previous.fileStateOf(afId) != current.fileStateOf(afId),
       builder: (context, state) => IgnorePointer(
         ignoring: !state.isShowDetailPane,
         child: Visibility(
@@ -40,7 +40,7 @@ class _DetailPaneContainer extends StatelessWidget {
                   ),
                   margin: EdgeInsets.only(
                     top: _calcDetailPaneOffset(
-                      state.fileStates[afId],
+                      state.fileStateOf(afId),
                       MediaQuery.of(context).size.height,
                     ),
                   ),
@@ -68,11 +68,11 @@ class _DetailPane extends StatelessWidget {
   Widget build(BuildContext context) {
     return _BlocBuilder(
       buildWhen: (previous, current) =>
-          previous.mergedAfIdFileMap[afId] != current.mergedAfIdFileMap[afId] ||
+          previous.fileOf(afId) != current.fileOf(afId) ||
           previous.collection != current.collection ||
           previous.collectionItems?[afId] != current.collectionItems?[afId],
       builder: (context, state) {
-        final file = state.mergedAfIdFileMap[afId];
+        final file = state.fileOf(afId);
         final collection = state.collection;
         final collectionItem = state.collectionItems?[afId];
         return file == null
