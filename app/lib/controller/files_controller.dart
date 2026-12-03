@@ -324,7 +324,7 @@ class FilesController {
           ?.let((e) => _dataErrorStreamController.add(ExceptionEvent(e)));
     }
 
-    // TODO query outdated
+    await _reloadOutdated(dataIds: dataOutdated, timelineIds: timelineOutdated);
     if (isSummaryOutdated) {
       unawaited(_reloadSummary());
     }
@@ -636,6 +636,59 @@ class FilesController {
 
   Map<int, FileDescriptor> _toFileMap(List<FileDescriptor> results) {
     return {for (final f in results) f.fdId: f};
+  }
+
+  Future<void> _reloadOutdated({
+    required List<int> dataIds,
+    required List<int> timelineIds,
+  }) async {
+    final ids = {...dataIds, ...timelineIds}.toList();
+    if (ids.isEmpty) {
+      return;
+    }
+    try {
+      final found = _toFileMap(
+        await FindFileDescriptor(_c)(
+          account,
+          ids,
+          onFileNotFound: (id) {
+            _log.warning("[_reloadOutdated] File missing: $id");
+          },
+        ),
+      );
+      await _mutex.protect(() async {
+        _dataStreamController.addWithValue((value) {
+          final next = Map.of(value.files);
+          for (final id in dataIds) {
+            final f = found[id];
+            if (f != null && next.containsKey(id)) {
+              next[id] = f;
+            }
+          }
+          return value.copyWith(files: next);
+        });
+        _timelineStreamController.addWithValue((value) {
+          final next = Map.of(value.data);
+          for (final id in timelineIds) {
+            final f = found[id];
+            if (f == null || !next.containsKey(id)) {
+              continue;
+            }
+            final date = f.fdDateTime.toLocal().toDate();
+            if (_timelineQueriedRanges.any((r) => r.contains(date))) {
+              next[id] = f;
+            } else {
+              // remove file if moved to an unknown date
+              next.remove(id);
+            }
+          }
+          return value.copyWith(data: next);
+        });
+      });
+    } catch (e, stackTrace) {
+      _log.severe("[_reloadOutdated] Failed", e, stackTrace);
+      _dataErrorStreamController.add(ExceptionEvent(e, stackTrace));
+    }
   }
 
   Future<DbFilesSummaryDiff> _reloadSummary() async {
