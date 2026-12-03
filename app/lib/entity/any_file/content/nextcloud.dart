@@ -239,9 +239,14 @@ class AnyFileNextcloudMetadataGetter implements AnyFileMetadataGetter {
     if (_initCompleter == null) {
       _initCompleter = Completer();
       unawaited(
-        InflateFileDescriptor(c)(account, [_provider.file]).then((value) {
-          _initCompleter!.complete(value.firstOrNull);
-        }),
+        InflateFileDescriptor(c)(account, [_provider.file]).then(
+          (value) {
+            _initCompleter!.complete(value.firstOrNull);
+          },
+          onError: (e, stackTrace) {
+            _initCompleter!.completeError(e, stackTrace);
+          },
+        ),
       );
     }
     return _initCompleter!.future;
@@ -251,7 +256,7 @@ class AnyFileNextcloudMetadataGetter implements AnyFileMetadataGetter {
   final Account account;
 
   final AnyFileNextcloudProvider _provider;
-  Completer<File>? _initCompleter;
+  Completer<File?>? _initCompleter;
 }
 
 @npLog
