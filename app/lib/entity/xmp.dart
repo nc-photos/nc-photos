@@ -51,6 +51,9 @@ class Xmp with EquatableMixin {
 
   DateTime? get dateUtc {
     final val = data["DateUTC"];
+    if (val == null) {
+      return null;
+    }
     try {
       final valInt = int.tryParse(val);
       if (valInt == null) {
