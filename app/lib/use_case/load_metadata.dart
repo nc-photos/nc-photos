@@ -113,6 +113,7 @@ class LoadMetadata {
     final exif = exifData.isNotEmpty ? Exif(exifData) : null;
 
     final xmpData = result.xmpData
+        .where((e) => Xmp.isKnownKey(e.tagKey))
         .map((e) {
           try {
             return MapEntry(e.tagKey, e.value.asTyped());

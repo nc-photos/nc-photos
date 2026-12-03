@@ -10,6 +10,9 @@ part 'xmp.g.dart';
 class Xmp with EquatableMixin {
   Xmp(this.data);
 
+  /// Return whether [key] is known
+  static bool isKnownKey(String key) => _knownKeys.contains(key);
+
   factory Xmp.fromJson(JsonObj json) {
     return Xmp(Map.of(json));
   }
@@ -183,4 +186,28 @@ class Xmp with EquatableMixin {
   final Map<String, dynamic> data;
 
   static const version = 1;
+
+  /// Filter by tags that we actually use. This prevents persisting huge chunk
+  /// of data written by some random proprietary apps that we can never parse
+  /// correctly anyway
+  static const _knownKeys = {
+    "Width",
+    "Height",
+    "DateUTC",
+    "GPSCoordinates",
+    "np.meta.mdta.com.apple.quicktime.location.ISO6709",
+    "Make",
+    "np.meta.mdta.com.android.manufacturer",
+    "np.meta.mdta.com.apple.quicktime.make",
+    "Model",
+    "np.meta.mdta.com.xiaomi.product.marketname",
+    "np.meta.mdta.com.android.model",
+    "np.meta.mdta.com.apple.quicktime.model",
+    "Rotation",
+    "FrameRate",
+    "Duration",
+    "MotionPhoto",
+    "MotionPhotoVersion",
+    "MotionPhotoPresentationTimestampUs",
+  };
 }
