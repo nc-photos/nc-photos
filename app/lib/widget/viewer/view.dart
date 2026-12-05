@@ -240,14 +240,14 @@ class _PageViewState extends State<_PageView> {
       initialScrollOffset:
           context.state.isShowDetailPane && !context.state.isClosingDetailPane
           ? _calcDetailPaneOpenedScrollPosition(
-              context.state.fileStates[widget.afId],
+              context.state.fileStateOf(widget.afId),
               widget.pageHeight,
             )
           : 0,
     );
     if (context.state.isShowDetailPane && !context.state.isClosingDetailPane) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final pageState = context.state.fileStates[widget.afId];
+        final pageState = context.state.fileStateOf(widget.afId);
         if (mounted && pageState?.itemHeight != null) {
           _hasInitDetailPane = true;
           context.addEvent(const _OpenDetailPane(false));
@@ -283,7 +283,7 @@ class _PageViewState extends State<_PageView> {
             if (state.openDetailPaneRequest.value.shouldAnimate) {
               _scrollController.animateTo(
                 _calcDetailPaneOpenedScrollPosition(
-                  context.state.fileStates[widget.afId],
+                  context.state.fileStateOf(widget.afId),
                   widget.pageHeight,
                 ),
                 duration: k.animationDurationNormal,
@@ -292,7 +292,7 @@ class _PageViewState extends State<_PageView> {
             } else {
               _scrollController.jumpTo(
                 _calcDetailPaneOpenedScrollPosition(
-                  context.state.fileStates[widget.afId],
+                  context.state.fileStateOf(widget.afId),
                   widget.pageHeight,
                 ),
               );
@@ -310,7 +310,7 @@ class _PageViewState extends State<_PageView> {
           },
         ),
         _BlocListenerT(
-          selector: (state) => state.fileStates[widget.afId]?.itemHeight,
+          selector: (state) => state.fileStateOf(widget.afId)?.itemHeight,
           listener: (context, itemHeight) {
             if (itemHeight != null && !_hasInitDetailPane) {
               if (context.state.isShowDetailPane &&
@@ -323,7 +323,7 @@ class _PageViewState extends State<_PageView> {
         ),
       ],
       child: _BlocSelector(
-        selector: (state) => state.mergedAfIdFileMap[widget.afId],
+        selector: (state) => state.fileOf(widget.afId),
         builder: (context, file) {
           if (file == null) {
             return const Center(
@@ -347,8 +347,8 @@ class _PageViewState extends State<_PageView> {
                       children: [
                         _BlocBuilder(
                           buildWhen: (previous, current) =>
-                              previous.fileStates[widget.afId] !=
-                                  current.fileStates[widget.afId] ||
+                              previous.fileStateOf(widget.afId) !=
+                                  current.fileStateOf(widget.afId) ||
                               previous.isShowAppBar != current.isShowAppBar ||
                               previous.isDetailPaneActive !=
                                   current.isDetailPaneActive,
@@ -356,9 +356,11 @@ class _PageViewState extends State<_PageView> {
                             file: file,
                             shouldPlayLivePhoto:
                                 state
-                                    .fileStates[widget.afId]
+                                    .fileStateOf(widget.afId)
                                     ?.shouldPlayLivePhoto ??
                                 false,
+                            livePhotoType:
+                                state.fileStateOf(widget.afId)?.livePhotoType,
                             canZoom: !state.isDetailPaneActive,
                             canPlay: !state.isDetailPaneActive,
                             isPlayControlVisible:
@@ -383,7 +385,7 @@ class _PageViewState extends State<_PageView> {
                             },
                             onLoadFailure: () {
                               if (state
-                                      .fileStates[widget.afId]
+                                      .fileStateOf(widget.afId)
                                       ?.shouldPlayLivePhoto ==
                                   true) {
                                 context.addEvent(_PauseLivePhoto(widget.afId));
@@ -418,7 +420,7 @@ class _PageViewState extends State<_PageView> {
         context.addEvent(const _DetailPaneClosed());
       } else if (scrollPos.pixels <
           _calcDetailPaneOpenedScrollPosition(
-                context.state.fileStates[widget.afId],
+                context.state.fileStateOf(widget.afId),
                 widget.pageHeight,
               ) -
               1) {

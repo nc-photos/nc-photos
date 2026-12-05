@@ -219,6 +219,7 @@ class _SqliteFileConverter {
         exif: obj.exifRaw?.let((e) => Exif.fromJson(jsonDecode(e))),
         xmp: obj.xmpRaw?.let((e) => Xmp.fromJson(jsonDecode(e))),
         src: obj.src?.let(MetadataSrc.fromValue) ?? MetadataSrc.legacy,
+        xmpVersion: obj.xmpVersion,
       ),
     );
     final location = f.imageLocation?.let(
@@ -290,6 +291,7 @@ class _SqliteFileConverter {
         xmpRaw: sql.Value(m.xmp?.toJson().let((j) => jsonEncode(j))),
         dateTimeOriginal: sql.Value(m.dateTime),
         src: sql.Value(m.src.index),
+        xmpVersion: sql.Value(m.xmpVersion),
       ),
     );
     final dbImageLocation = file.location?.let(

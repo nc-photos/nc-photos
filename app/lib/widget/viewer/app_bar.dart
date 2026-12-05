@@ -11,6 +11,7 @@ class _AppBar extends StatelessWidget {
           previous.isDetailPaneActive != current.isDetailPaneActive ||
           previous.isZoomed != current.isZoomed ||
           previous.currentFile != current.currentFile ||
+          previous.currentFileState != current.currentFileState ||
           previous.collection != current.collection ||
           previous.appBarButtons != current.appBarButtons,
       builder: (context, state) => AppBar(
@@ -38,6 +39,7 @@ class _AppBar extends StatelessWidget {
                         context,
                         e,
                         currentFile: state.currentFile,
+                        currentFileState: state.currentFileState,
                         collection: state.collection,
                       ),
                     )
@@ -107,6 +109,7 @@ class _BottomAppBar extends StatelessWidget {
       child: _BlocBuilder(
         buildWhen: (previous, current) =>
             previous.currentFile != current.currentFile ||
+            previous.currentFileState != current.currentFileState ||
             previous.collection != current.collection ||
             previous.bottomAppBarButtons != current.bottomAppBarButtons,
         builder: (context, state) => Row(
@@ -118,6 +121,7 @@ class _BottomAppBar extends StatelessWidget {
                   context,
                   e,
                   currentFile: state.currentFile,
+                  currentFileState: state.currentFileState,
                   collection: state.collection,
                 ),
               )
@@ -136,6 +140,7 @@ Widget? _buildAppBarButton(
   BuildContext context,
   ViewerAppBarButtonType type, {
   required AnyFile? currentFile,
+  required _PageState? currentFileState,
   required Collection? collection,
 }) {
   final capability = currentFile?.let(
@@ -143,7 +148,7 @@ Widget? _buildAppBarButton(
   );
   switch (type) {
     case ViewerAppBarButtonType.livePhoto:
-      return currentFile?.let(getLivePhotoTypeFromFile) != null
+      return currentFileState?.livePhotoType != null
           ? const _AppBarLivePhotoButton()
           : null;
     case ViewerAppBarButtonType.favorite:

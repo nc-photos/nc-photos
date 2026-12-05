@@ -28,7 +28,7 @@ class _AppBarLivePhotoButton extends StatelessWidget {
           previous.currentFile != current.currentFile ||
           previous.currentFileState != current.currentFileState,
       builder: (context, state) {
-        if (state.currentFile?.let(getLivePhotoTypeFromFile) != null) {
+        if (state.currentFileState?.livePhotoType != null) {
           if (state.currentFileState?.shouldPlayLivePhoto ?? false) {
             return IconButton(
               icon: const Icon(Icons.motion_photos_pause_outlined),

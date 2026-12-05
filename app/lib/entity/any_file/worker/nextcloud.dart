@@ -11,12 +11,15 @@ import 'package:nc_photos/download_handler.dart';
 import 'package:nc_photos/entity/any_file/any_file.dart';
 import 'package:nc_photos/entity/any_file/worker/adapter_mixin.dart';
 import 'package:nc_photos/entity/any_file/worker/factory.dart';
+import 'package:nc_photos/entity/file.dart';
 import 'package:nc_photos/entity/image_location/image_location.dart';
+import 'package:nc_photos/entity/xmp.dart';
 import 'package:nc_photos/exception.dart';
 import 'package:nc_photos/geocoder_util.dart';
 import 'package:nc_photos/set_as_handler.dart';
 import 'package:nc_photos/use_case/copy.dart';
 import 'package:nc_photos/use_case/inflate_file_descriptor.dart';
+import 'package:nc_photos/use_case/load_metadata.dart';
 import 'package:nc_photos/use_case/put_file_binary.dart';
 import 'package:np_async/np_async.dart';
 import 'package:np_common/or_null.dart';
@@ -254,4 +257,57 @@ class AnyFileNextcloudReplaceWithBackupWorker
 
   static final _geocoder = ReverseGeocoder();
   static var _isGeocoderInit = false;
+}
+
+@npLog
+class AnyFileNextcloudEnsureXmpWorker implements AnyFileEnsureXmpWorker {
+  AnyFileNextcloudEnsureXmpWorker(
+    AnyFile file, {
+    required this.account,
+    required this.c,
+    required this.filesController,
+  }) : _provider = file.provider as AnyFileNextcloudProvider;
+
+  @override
+  Future<void> ensure({required int minVersion}) async {
+    final file = (await InflateFileDescriptor(c)(account, [
+      _provider.file,
+    ])).first;
+    final xmpVersion = file.metadata?.xmpVersion;
+    if (xmpVersion != null && xmpVersion >= minVersion) {
+      return;
+    }
+    _log.info("[ensure] Reparsing XMP: ${_provider.file.fdPath}");
+    final Metadata metadata;
+    try {
+      metadata = (await LoadMetadata().loadRemotefile(
+        account,
+        file,
+        isReadXmp: true,
+      )).copyWith(fileEtag: file.etag, xmpVersion: Xmp.version);
+    } catch (e, stackTrace) {
+      _log.severe(
+        "[ensure] Failed while loadRemotefile: ${_provider.file.fdPath}",
+        e,
+        stackTrace,
+      );
+      rethrow;
+    }
+    try {
+      await filesController.updateProperty([file], metadata: OrNull(metadata));
+    } catch (e, stackTrace) {
+      _log.severe(
+        "[ensure] Failed while UpdateProperty: ${_provider.file.fdPath}",
+        e,
+        stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  final Account account;
+  final DiContainer c;
+  final FilesController filesController;
+
+  final AnyFileNextcloudProvider _provider;
 }

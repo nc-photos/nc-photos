@@ -6,7 +6,8 @@ class _State {
   const _State({
     required this.pageAfIdMap,
     required this.anyFiles,
-    required this.mergedAfIdFileMap,
+    required this.fileMapWithCollection,
+    required this.rawToMergedAfIdMap,
     required this.fileStates,
     required this.index,
     required this.currentFile,
@@ -47,7 +48,8 @@ class _State {
   }) => _State(
     pageAfIdMap: {0: initialFile.id},
     anyFiles: const {},
-    mergedAfIdFileMap: {initialFile.id: initialFile},
+    fileMapWithCollection: {initialFile.id: initialFile},
+    rawToMergedAfIdMap: const {},
     fileStates: const {},
     index: 0,
     currentFile: initialFile,
@@ -81,7 +83,10 @@ class _State {
 
   final Map<int, String> pageAfIdMap;
   final Map<String, AnyFile> anyFiles;
-  final Map<String, AnyFile> mergedAfIdFileMap;
+  final Map<String, AnyFile> fileMapWithCollection;
+  // remote/local AnyFile id -> merged AnyFile id, only for AnyFiles that have
+  // been merged
+  final Map<String, String> rawToMergedAfIdMap;
   final Map<String, _PageState> fileStates;
   final int index;
   final AnyFile? currentFile;
@@ -119,6 +124,15 @@ class _State {
   final ExceptionEvent? error;
 }
 
+extension on _State {
+  // return the merged AnyFile id for the given remote/local AnyFile id
+  String toMergedAfId(String afId) => rawToMergedAfIdMap[afId] ?? afId;
+
+  AnyFile? fileOf(String afId) => fileMapWithCollection[toMergedAfId(afId)];
+
+  _PageState? fileStateOf(String afId) => fileStates[toMergedAfId(afId)];
+}
+
 @genCopyWith
 @toString
 class _PageState {
@@ -126,6 +140,7 @@ class _PageState {
     required this.itemHeight,
     required this.hasLoaded,
     required this.shouldPlayLivePhoto,
+    this.livePhotoType,
   });
 
   factory _PageState.create() {
@@ -142,6 +157,7 @@ class _PageState {
   final double? itemHeight;
   final bool hasLoaded;
   final bool shouldPlayLivePhoto;
+  final LivePhotoType? livePhotoType;
 }
 
 sealed class _Event {}
@@ -299,6 +315,17 @@ class _PlayLivePhoto implements _Event {
   String toString() => _$toString();
 
   final String afId;
+}
+
+@toString
+class _LivePhotoTypeLoaded implements _Event {
+  const _LivePhotoTypeLoaded(this.afId, this.type);
+
+  @override
+  String toString() => _$toString();
+
+  final String afId;
+  final LivePhotoType type;
 }
 
 @toString

@@ -217,6 +217,8 @@ abstract interface class AnyFileMetadataGetter {
   Future<double?> get fps;
 
   Future<Duration?> get duration;
+
+  Future<bool?> get motionPhoto;
 }
 
 class AnyFileTag {

@@ -82,6 +82,7 @@ class Images extends Table {
   TextColumn get exifRaw => text().nullable()();
   TextColumn get xmpRaw => text().nullable()();
   IntColumn get src => integer().nullable()();
+  IntColumn get xmpVersion => integer().nullable()();
 
   // exif/xmp columns
   DateTimeColumn get dateTimeOriginal =>

@@ -195,6 +195,7 @@ class FilesController {
     OrNull<DateTime>? overrideDateTime,
     bool? isFavorite,
     OrNull<ImageLocation>? location,
+    OrNull<Metadata>? metadata,
     Exception? Function(List<FileDescriptor> files) errorBuilder =
         UpdatePropertyFailureError.new,
   }) async {
@@ -214,12 +215,13 @@ class FilesController {
           overrideDateTime: overrideDateTime,
           isFavorite: isFavorite,
           location: location,
+          metadata: metadata,
         );
         dataBackups.addAll(result.backup);
         dataOutdated.addAll(result.outdated);
         return value.copyWith(files: result.result);
       });
-      if (overrideDateTime != null || isArchived != null) {
+      if (overrideDateTime != null || isArchived != null || metadata != null) {
         _summaryStreamController.addWithValue((value) {
           final next = Map.of(value.summary.items);
           for (final f in files) {
@@ -239,7 +241,7 @@ class FilesController {
                 next[key] = original.copyWith(count: nextCount);
               }
             }
-            if (dstKey != null) {
+            if (dstKey != null && metadata == null) {
               if (isArchived?.obj == false ||
                   (!f.fdIsArchived && isArchived == null)) {
                 /// file not archived or to be set false
@@ -250,7 +252,8 @@ class FilesController {
                 }
               }
             } else {
-              // unset, need to query again
+              // unset datetime override or changing metadata, need to query
+              // again
               isSummaryOutdated = true;
             }
           }
@@ -265,6 +268,7 @@ class FilesController {
           overrideDateTime: overrideDateTime,
           isFavorite: isFavorite,
           location: location,
+          metadata: metadata,
         );
         timelineBackups.addAll(result.backup);
         timelineOutdated.addAll(result.outdated);
@@ -282,6 +286,7 @@ class FilesController {
           overrideDateTime: overrideDateTime,
           favorite: isFavorite,
           location: location,
+          metadata: metadata,
         );
       } catch (e, stackTrace) {
         _log.severe(
@@ -319,7 +324,7 @@ class FilesController {
           ?.let((e) => _dataErrorStreamController.add(ExceptionEvent(e)));
     }
 
-    // TODO query outdated
+    await _reloadOutdated(dataIds: dataOutdated, timelineIds: timelineOutdated);
     if (isSummaryOutdated) {
       unawaited(_reloadSummary());
     }
@@ -633,6 +638,59 @@ class FilesController {
     return {for (final f in results) f.fdId: f};
   }
 
+  Future<void> _reloadOutdated({
+    required List<int> dataIds,
+    required List<int> timelineIds,
+  }) async {
+    final ids = {...dataIds, ...timelineIds}.toList();
+    if (ids.isEmpty) {
+      return;
+    }
+    try {
+      final found = _toFileMap(
+        await FindFileDescriptor(_c)(
+          account,
+          ids,
+          onFileNotFound: (id) {
+            _log.warning("[_reloadOutdated] File missing: $id");
+          },
+        ),
+      );
+      await _mutex.protect(() async {
+        _dataStreamController.addWithValue((value) {
+          final next = Map.of(value.files);
+          for (final id in dataIds) {
+            final f = found[id];
+            if (f != null && next.containsKey(id)) {
+              next[id] = f;
+            }
+          }
+          return value.copyWith(files: next);
+        });
+        _timelineStreamController.addWithValue((value) {
+          final next = Map.of(value.data);
+          for (final id in timelineIds) {
+            final f = found[id];
+            if (f == null || !next.containsKey(id)) {
+              continue;
+            }
+            final date = f.fdDateTime.toLocal().toDate();
+            if (_timelineQueriedRanges.any((r) => r.contains(date))) {
+              next[id] = f;
+            } else {
+              // remove file if moved to an unknown date
+              next.remove(id);
+            }
+          }
+          return value.copyWith(data: next);
+        });
+      });
+    } catch (e, stackTrace) {
+      _log.severe("[_reloadOutdated] Failed", e, stackTrace);
+      _dataErrorStreamController.add(ExceptionEvent(e, stackTrace));
+    }
+  }
+
   Future<DbFilesSummaryDiff> _reloadSummary() async {
     final original =
         _summaryStreamController.valueOrNull?.summary ??
@@ -704,7 +762,7 @@ class FilesController {
           fdDateTime: overrideDateTime?.obj,
           fdIsFavorite: isFavorite,
         );
-        if (OrNull.isSetNull(overrideDateTime)) {
+        if (OrNull.isSetNull(overrideDateTime) || metadata != null) {
           outdated.add(f.fdId);
         }
       }

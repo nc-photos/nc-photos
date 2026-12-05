@@ -177,6 +177,7 @@ abstract class DbFileConverter {
           xmp: s.xmp?.toJson(),
           dateTime: s.dateTime,
           src: s.src.index,
+          xmpVersion: s.xmpVersion,
         ),
       ),
       location: src.location?.toDb(),
@@ -218,6 +219,7 @@ abstract class DbMetadataConverter {
       exif: src.exif?.let(Exif.fromJson),
       xmp: src.xmp?.let(Xmp.fromJson),
       src: src.src?.let(MetadataSrc.fromValue) ?? MetadataSrc.legacy,
+      xmpVersion: src.xmpVersion,
     );
   }
 
@@ -231,6 +233,7 @@ abstract class DbMetadataConverter {
       xmp: src.xmp?.toJson(),
       dateTime: src.dateTime,
       src: src.src.index,
+      xmpVersion: src.xmpVersion,
     );
   }
 }

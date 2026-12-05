@@ -229,13 +229,24 @@ class AnyFileNextcloudMetadataGetter implements AnyFileMetadataGetter {
     return file?.metadata?.xmp?.duration;
   }
 
+  @override
+  Future<bool?> get motionPhoto async {
+    final file = await _ensureFile();
+    return file?.metadata?.xmp?.motionPhoto;
+  }
+
   Future<File?> _ensureFile() async {
     if (_initCompleter == null) {
       _initCompleter = Completer();
       unawaited(
-        InflateFileDescriptor(c)(account, [_provider.file]).then((value) {
-          _initCompleter!.complete(value.firstOrNull);
-        }),
+        InflateFileDescriptor(c)(account, [_provider.file]).then(
+          (value) {
+            _initCompleter!.complete(value.firstOrNull);
+          },
+          onError: (e, stackTrace) {
+            _initCompleter!.completeError(e, stackTrace);
+          },
+        ),
       );
     }
     return _initCompleter!.future;
@@ -245,7 +256,7 @@ class AnyFileNextcloudMetadataGetter implements AnyFileMetadataGetter {
   final Account account;
 
   final AnyFileNextcloudProvider _provider;
-  Completer<File>? _initCompleter;
+  Completer<File?>? _initCompleter;
 }
 
 @npLog

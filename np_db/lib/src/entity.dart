@@ -228,6 +228,7 @@ class DbImageData with EquatableMixin {
     required this.xmp,
     required this.dateTime,
     required this.src,
+    required this.xmpVersion,
   });
 
   @override
@@ -243,6 +244,7 @@ class DbImageData with EquatableMixin {
     xmp,
     dateTime,
     src,
+    xmpVersion,
   ];
 
   final DateTime lastUpdated;
@@ -253,6 +255,7 @@ class DbImageData with EquatableMixin {
   final JsonObj? xmp;
   final DateTime? dateTime;
   final int? src;
+  final int? xmpVersion;
 }
 
 @genCopyWith
