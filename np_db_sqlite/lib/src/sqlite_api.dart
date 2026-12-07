@@ -282,6 +282,41 @@ class NpDbSqlite implements NpDb {
   }
 
   @override
+  Future<Map<int, String>> getCompletedDirScanEtags({
+    required DbAccount account,
+    required String relativePath,
+  }) => _db.use(
+    (db) => db.getCompletedDirScanEtags(
+      account: ByAccount.db(account),
+      relativePath: relativePath,
+    ),
+  );
+
+  @override
+  Future<void> invalidateDirScan({
+    required DbAccount account,
+    required String relativePath,
+  }) => _db.use(
+    (db) => db.invalidateDirScan(
+      account: ByAccount.db(account),
+      relativePath: relativePath,
+    ),
+  );
+
+  @override
+  Future<void> completeDirScan({
+    required DbAccount account,
+    required int fileId,
+    required String etag,
+  }) => _db.use(
+    (db) => db.completeDirScan(
+      account: ByAccount.db(account),
+      fileId: fileId,
+      etag: etag,
+    ),
+  );
+
+  @override
   Future<void> syncFile({
     required DbAccount account,
     required DbFile file,

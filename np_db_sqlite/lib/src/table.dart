@@ -55,6 +55,10 @@ class AccountFiles extends Table {
   IntColumn get file =>
       integer().references(Files, #rowId, onDelete: KeyAction.cascade)();
   TextColumn get relativePath => text()();
+
+  /// ETag of the last successfully completed recursive directory scan.
+  /// Metadata updates from a parent listing must never populate this field.
+  TextColumn get completedScanEtag => text().nullable()();
   BoolColumn get isFavorite => boolean().nullable()();
   BoolColumn get isArchived => boolean().nullable()();
   DateTimeColumn get overrideDateTime =>
