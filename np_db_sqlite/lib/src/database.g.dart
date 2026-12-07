@@ -1252,6 +1252,18 @@ class $AccountFilesTable extends AccountFiles
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _completedScanEtagMeta = const VerificationMeta(
+    'completedScanEtag',
+  );
+  @override
+  late final GeneratedColumn<String> completedScanEtag =
+      GeneratedColumn<String>(
+        'completed_scan_etag',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
     'isFavorite',
   );
@@ -1304,6 +1316,7 @@ class $AccountFilesTable extends AccountFiles
     account,
     file,
     relativePath,
+    completedScanEtag,
     isFavorite,
     isArchived,
     overrideDateTime,
@@ -1354,6 +1367,15 @@ class $AccountFilesTable extends AccountFiles
     } else if (isInserting) {
       context.missing(_relativePathMeta);
     }
+    if (data.containsKey('completed_scan_etag')) {
+      context.handle(
+        _completedScanEtagMeta,
+        completedScanEtag.isAcceptableOrUnknown(
+          data['completed_scan_etag']!,
+          _completedScanEtagMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_favorite')) {
       context.handle(
         _isFavoriteMeta,
@@ -1395,6 +1417,10 @@ class $AccountFilesTable extends AccountFiles
         DriftSqlType.string,
         data['${effectivePrefix}relative_path'],
       )!,
+      completedScanEtag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}completed_scan_etag'],
+      ),
       isFavorite: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_favorite'],
@@ -1436,6 +1462,10 @@ class AccountFile extends DataClass implements Insertable<AccountFile> {
   final int account;
   final int file;
   final String relativePath;
+
+  /// ETag of the last successfully completed recursive directory scan.
+  /// Metadata updates from a parent listing must never populate this field.
+  final String? completedScanEtag;
   final bool? isFavorite;
   final bool? isArchived;
   final DateTime? overrideDateTime;
@@ -1445,6 +1475,7 @@ class AccountFile extends DataClass implements Insertable<AccountFile> {
     required this.account,
     required this.file,
     required this.relativePath,
+    this.completedScanEtag,
     this.isFavorite,
     this.isArchived,
     this.overrideDateTime,
@@ -1457,6 +1488,9 @@ class AccountFile extends DataClass implements Insertable<AccountFile> {
     map['account'] = Variable<int>(account);
     map['file'] = Variable<int>(file);
     map['relative_path'] = Variable<String>(relativePath);
+    if (!nullToAbsent || completedScanEtag != null) {
+      map['completed_scan_etag'] = Variable<String>(completedScanEtag);
+    }
     if (!nullToAbsent || isFavorite != null) {
       map['is_favorite'] = Variable<bool>(isFavorite);
     }
@@ -1482,6 +1516,9 @@ class AccountFile extends DataClass implements Insertable<AccountFile> {
       account: Value(account),
       file: Value(file),
       relativePath: Value(relativePath),
+      completedScanEtag: completedScanEtag == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedScanEtag),
       isFavorite: isFavorite == null && nullToAbsent
           ? const Value.absent()
           : Value(isFavorite),
@@ -1505,6 +1542,9 @@ class AccountFile extends DataClass implements Insertable<AccountFile> {
       account: serializer.fromJson<int>(json['account']),
       file: serializer.fromJson<int>(json['file']),
       relativePath: serializer.fromJson<String>(json['relativePath']),
+      completedScanEtag: serializer.fromJson<String?>(
+        json['completedScanEtag'],
+      ),
       isFavorite: serializer.fromJson<bool?>(json['isFavorite']),
       isArchived: serializer.fromJson<bool?>(json['isArchived']),
       overrideDateTime: serializer.fromJson<DateTime?>(
@@ -1521,6 +1561,7 @@ class AccountFile extends DataClass implements Insertable<AccountFile> {
       'account': serializer.toJson<int>(account),
       'file': serializer.toJson<int>(file),
       'relativePath': serializer.toJson<String>(relativePath),
+      'completedScanEtag': serializer.toJson<String?>(completedScanEtag),
       'isFavorite': serializer.toJson<bool?>(isFavorite),
       'isArchived': serializer.toJson<bool?>(isArchived),
       'overrideDateTime': serializer.toJson<DateTime?>(overrideDateTime),
@@ -1533,6 +1574,7 @@ class AccountFile extends DataClass implements Insertable<AccountFile> {
     int? account,
     int? file,
     String? relativePath,
+    Value<String?> completedScanEtag = const Value.absent(),
     Value<bool?> isFavorite = const Value.absent(),
     Value<bool?> isArchived = const Value.absent(),
     Value<DateTime?> overrideDateTime = const Value.absent(),
@@ -1542,6 +1584,9 @@ class AccountFile extends DataClass implements Insertable<AccountFile> {
     account: account ?? this.account,
     file: file ?? this.file,
     relativePath: relativePath ?? this.relativePath,
+    completedScanEtag: completedScanEtag.present
+        ? completedScanEtag.value
+        : this.completedScanEtag,
     isFavorite: isFavorite.present ? isFavorite.value : this.isFavorite,
     isArchived: isArchived.present ? isArchived.value : this.isArchived,
     overrideDateTime: overrideDateTime.present
@@ -1557,6 +1602,9 @@ class AccountFile extends DataClass implements Insertable<AccountFile> {
       relativePath: data.relativePath.present
           ? data.relativePath.value
           : this.relativePath,
+      completedScanEtag: data.completedScanEtag.present
+          ? data.completedScanEtag.value
+          : this.completedScanEtag,
       isFavorite: data.isFavorite.present
           ? data.isFavorite.value
           : this.isFavorite,
@@ -1579,6 +1627,7 @@ class AccountFile extends DataClass implements Insertable<AccountFile> {
           ..write('account: $account, ')
           ..write('file: $file, ')
           ..write('relativePath: $relativePath, ')
+          ..write('completedScanEtag: $completedScanEtag, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('isArchived: $isArchived, ')
           ..write('overrideDateTime: $overrideDateTime, ')
@@ -1593,6 +1642,7 @@ class AccountFile extends DataClass implements Insertable<AccountFile> {
     account,
     file,
     relativePath,
+    completedScanEtag,
     isFavorite,
     isArchived,
     overrideDateTime,
@@ -1606,6 +1656,7 @@ class AccountFile extends DataClass implements Insertable<AccountFile> {
           other.account == this.account &&
           other.file == this.file &&
           other.relativePath == this.relativePath &&
+          other.completedScanEtag == this.completedScanEtag &&
           other.isFavorite == this.isFavorite &&
           other.isArchived == this.isArchived &&
           other.overrideDateTime == this.overrideDateTime &&
@@ -1617,6 +1668,7 @@ class AccountFilesCompanion extends UpdateCompanion<AccountFile> {
   final Value<int> account;
   final Value<int> file;
   final Value<String> relativePath;
+  final Value<String?> completedScanEtag;
   final Value<bool?> isFavorite;
   final Value<bool?> isArchived;
   final Value<DateTime?> overrideDateTime;
@@ -1626,6 +1678,7 @@ class AccountFilesCompanion extends UpdateCompanion<AccountFile> {
     this.account = const Value.absent(),
     this.file = const Value.absent(),
     this.relativePath = const Value.absent(),
+    this.completedScanEtag = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.overrideDateTime = const Value.absent(),
@@ -1636,6 +1689,7 @@ class AccountFilesCompanion extends UpdateCompanion<AccountFile> {
     required int account,
     required int file,
     required String relativePath,
+    this.completedScanEtag = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.overrideDateTime = const Value.absent(),
@@ -1649,6 +1703,7 @@ class AccountFilesCompanion extends UpdateCompanion<AccountFile> {
     Expression<int>? account,
     Expression<int>? file,
     Expression<String>? relativePath,
+    Expression<String>? completedScanEtag,
     Expression<bool>? isFavorite,
     Expression<bool>? isArchived,
     Expression<DateTime>? overrideDateTime,
@@ -1659,6 +1714,7 @@ class AccountFilesCompanion extends UpdateCompanion<AccountFile> {
       if (account != null) 'account': account,
       if (file != null) 'file': file,
       if (relativePath != null) 'relative_path': relativePath,
+      if (completedScanEtag != null) 'completed_scan_etag': completedScanEtag,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (isArchived != null) 'is_archived': isArchived,
       if (overrideDateTime != null) 'override_date_time': overrideDateTime,
@@ -1671,6 +1727,7 @@ class AccountFilesCompanion extends UpdateCompanion<AccountFile> {
     Value<int>? account,
     Value<int>? file,
     Value<String>? relativePath,
+    Value<String?>? completedScanEtag,
     Value<bool?>? isFavorite,
     Value<bool?>? isArchived,
     Value<DateTime?>? overrideDateTime,
@@ -1681,6 +1738,7 @@ class AccountFilesCompanion extends UpdateCompanion<AccountFile> {
       account: account ?? this.account,
       file: file ?? this.file,
       relativePath: relativePath ?? this.relativePath,
+      completedScanEtag: completedScanEtag ?? this.completedScanEtag,
       isFavorite: isFavorite ?? this.isFavorite,
       isArchived: isArchived ?? this.isArchived,
       overrideDateTime: overrideDateTime ?? this.overrideDateTime,
@@ -1702,6 +1760,9 @@ class AccountFilesCompanion extends UpdateCompanion<AccountFile> {
     }
     if (relativePath.present) {
       map['relative_path'] = Variable<String>(relativePath.value);
+    }
+    if (completedScanEtag.present) {
+      map['completed_scan_etag'] = Variable<String>(completedScanEtag.value);
     }
     if (isFavorite.present) {
       map['is_favorite'] = Variable<bool>(isFavorite.value);
@@ -1731,6 +1792,7 @@ class AccountFilesCompanion extends UpdateCompanion<AccountFile> {
           ..write('account: $account, ')
           ..write('file: $file, ')
           ..write('relativePath: $relativePath, ')
+          ..write('completedScanEtag: $completedScanEtag, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('isArchived: $isArchived, ')
           ..write('overrideDateTime: $overrideDateTime, ')
@@ -10362,6 +10424,7 @@ typedef $$AccountFilesTableCreateCompanionBuilder =
       required int account,
       required int file,
       required String relativePath,
+      Value<String?> completedScanEtag,
       Value<bool?> isFavorite,
       Value<bool?> isArchived,
       Value<DateTime?> overrideDateTime,
@@ -10373,6 +10436,7 @@ typedef $$AccountFilesTableUpdateCompanionBuilder =
       Value<int> account,
       Value<int> file,
       Value<String> relativePath,
+      Value<String?> completedScanEtag,
       Value<bool?> isFavorite,
       Value<bool?> isArchived,
       Value<DateTime?> overrideDateTime,
@@ -10490,6 +10554,11 @@ class $$AccountFilesTableFilterComposer
 
   ColumnFilters<String> get relativePath => $composableBuilder(
     column: $table.relativePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get completedScanEtag => $composableBuilder(
+    column: $table.completedScanEtag,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10656,6 +10725,11 @@ class $$AccountFilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get completedScanEtag => $composableBuilder(
+    column: $table.completedScanEtag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isFavorite => $composableBuilder(
     column: $table.isFavorite,
     builder: (column) => ColumnOrderings(column),
@@ -10737,6 +10811,11 @@ class $$AccountFilesTableAnnotationComposer
 
   GeneratedColumn<String> get relativePath => $composableBuilder(
     column: $table.relativePath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get completedScanEtag => $composableBuilder(
+    column: $table.completedScanEtag,
     builder: (column) => column,
   );
 
@@ -10922,6 +11001,7 @@ class $$AccountFilesTableTableManager
                 Value<int> account = const Value.absent(),
                 Value<int> file = const Value.absent(),
                 Value<String> relativePath = const Value.absent(),
+                Value<String?> completedScanEtag = const Value.absent(),
                 Value<bool?> isFavorite = const Value.absent(),
                 Value<bool?> isArchived = const Value.absent(),
                 Value<DateTime?> overrideDateTime = const Value.absent(),
@@ -10931,6 +11011,7 @@ class $$AccountFilesTableTableManager
                 account: account,
                 file: file,
                 relativePath: relativePath,
+                completedScanEtag: completedScanEtag,
                 isFavorite: isFavorite,
                 isArchived: isArchived,
                 overrideDateTime: overrideDateTime,
@@ -10942,6 +11023,7 @@ class $$AccountFilesTableTableManager
                 required int account,
                 required int file,
                 required String relativePath,
+                Value<String?> completedScanEtag = const Value.absent(),
                 Value<bool?> isFavorite = const Value.absent(),
                 Value<bool?> isArchived = const Value.absent(),
                 Value<DateTime?> overrideDateTime = const Value.absent(),
@@ -10951,6 +11033,7 @@ class $$AccountFilesTableTableManager
                 account: account,
                 file: file,
                 relativePath: relativePath,
+                completedScanEtag: completedScanEtag,
                 isFavorite: isFavorite,
                 isArchived: isArchived,
                 overrideDateTime: overrideDateTime,

@@ -403,6 +403,27 @@ abstract class NpDb {
     required String relativePath,
   });
 
+  /// ETags recorded only after successful recursive scans, including the root.
+  Future<Map<int, String>> getCompletedDirScanEtags({
+    required DbAccount account,
+    required String relativePath,
+  });
+
+  /// Clear recursive scan completion for this directory and its ancestors.
+  /// Call before scanning or invalidating cached directory contents.
+  Future<void> invalidateDirScan({
+    required DbAccount account,
+    required String relativePath,
+  });
+
+  /// Record completion after the directory and all included descendants have
+  /// been scanned successfully. Ordinary listings must not call this.
+  Future<void> completeDirScan({
+    required DbAccount account,
+    required int fileId,
+    required String etag,
+  });
+
   /// Remove all children of a dir
   Future<void> truncateDir({
     required DbAccount account,
