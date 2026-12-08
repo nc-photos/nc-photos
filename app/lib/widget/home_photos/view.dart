@@ -119,19 +119,21 @@ class _MemoryCollectionList extends StatelessWidget {
     return SliverToBoxAdapter(
       child: SizedBox(
         height: _MemoryCollectionItemView.height,
-        child: _BlocSelector<List<Collection>>(
+        child: _BlocSelector<List<_MemoryItem>>(
           selector: (state) => state.memoryCollections,
           builder: (context, memoryCollections) => ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 8),
             itemCount: memoryCollections.length,
             itemBuilder: (context, index) {
-              final c = memoryCollections[index];
+              final mem = memoryCollections[index];
+              final c = mem.collection;
               final result = c.getCoverUrl(k.coverSize, k.coverSize);
               return _MemoryCollectionItemView(
                 coverUrl: result?.url,
                 coverMime: result?.mime,
                 label: c.name,
+                subLabel: mem.isTrip ? mem.year.toString() : null,
                 heroTag: flutter_util.HeroTag.fromCollection(c),
                 onTap: () {
                   Navigator.of(context).pushNamed(
@@ -157,6 +159,7 @@ class _MemoryCollectionItemView extends StatefulWidget {
     required this.coverUrl,
     required this.coverMime,
     required this.label,
+    this.subLabel,
     required this.heroTag,
     this.onTap,
   });
@@ -167,6 +170,7 @@ class _MemoryCollectionItemView extends StatefulWidget {
   final String? coverUrl;
   final String? coverMime;
   final String label;
+  final String? subLabel;
   final flutter_util.HeroTag heroTag;
   final VoidCallback? onTap;
 }
@@ -225,6 +229,24 @@ class _MemoryCollectionItemViewState extends State<_MemoryCollectionItemView> {
                 ),
               ),
             ),
+            if (widget.subLabel != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Center(
+                  child: Text(
+                    widget.subLabel!,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: (_colorScheme ?? Theme.of(context).colorScheme)
+                          .onDarkSurface,
+                    ),
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
             if (widget.onTap != null)
               Positioned.fill(
                 child: Material(

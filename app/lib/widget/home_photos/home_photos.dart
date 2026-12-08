@@ -6,7 +6,7 @@ import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:copy_with/copy_with.dart';
 import 'package:draggable_scrollbar/draggable_scrollbar.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' hide mergeSort;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -70,6 +70,8 @@ import 'package:np_collection/np_collection.dart';
 import 'package:np_common/object_util.dart';
 import 'package:np_common/unique.dart';
 import 'package:np_datetime/np_datetime.dart';
+import 'package:np_db/np_db.dart';
+import 'package:np_geocoder/np_geocoder.dart';
 import 'package:np_log/np_log.dart';
 import 'package:np_ui/np_ui.dart';
 import 'package:rxdart/rxdart.dart';
@@ -100,7 +102,7 @@ class HomePhotos2 extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => _Bloc(
+          create: (context) => _Bloc(
             KiwiContainer().resolve(),
             account: accountController.account,
             anyFilesController: accountController.anyFilesController,
@@ -112,6 +114,7 @@ class HomePhotos2 extends StatelessWidget {
             personsController: accountController.personsController,
             metadataController: accountController.metadataController,
             serverController: accountController.serverController,
+            locale: Localizations.localeOf(context),
             bottomAppBarHeight: MediaQuery.paddingOf(context).bottom,
             draggableThumbSize: AppDimension.of(context)
                 .timelineDraggableThumbSize,

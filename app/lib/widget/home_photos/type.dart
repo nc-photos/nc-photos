@@ -254,3 +254,15 @@ class _DeleteRequest {
 
   final List<AnyFile> files;
 }
+
+class _MemoryItem {
+  const _MemoryItem({
+    required this.collection,
+    required this.year,
+    required this.isTrip,
+  });
+
+  final Collection collection;
+  final int year;
+  final bool isTrip;
+}

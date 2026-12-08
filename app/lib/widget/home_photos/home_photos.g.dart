@@ -25,7 +25,7 @@ abstract class $_StateCopyWithWorker {
     Map<Date, int>? mergedCounts,
     bool? hasRemoteData,
     bool? isEnableMemoryCollection,
-    List<Collection>? memoryCollections,
+    List<_MemoryItem>? memoryCollections,
     Progress? syncProgress,
     int? zoom,
     double? scale,
@@ -123,7 +123,7 @@ class _$_StateCopyWithWorkerImpl implements $_StateCopyWithWorker {
       isEnableMemoryCollection:
           isEnableMemoryCollection as bool? ?? that.isEnableMemoryCollection,
       memoryCollections:
-          memoryCollections as List<Collection>? ?? that.memoryCollections,
+          memoryCollections as List<_MemoryItem>? ?? that.memoryCollections,
       syncProgress: syncProgress == copyWithNull
           ? that.syncProgress
           : syncProgress as Progress?,

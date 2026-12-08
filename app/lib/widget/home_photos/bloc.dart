@@ -15,6 +15,7 @@ class _Bloc extends Bloc<_Event, _State>
     required this.personsController,
     required this.metadataController,
     required this.serverController,
+    required this.locale,
     required this.bottomAppBarHeight,
     required this.draggableThumbSize,
     required this.dateHeight,
@@ -715,42 +716,38 @@ class _Bloc extends Bloc<_Event, _State>
       excludeRelativeRoots: [remote_storage_util.remoteStorageDirRelativePath],
       mimes: file_util.supportedFormatMimes,
     );
-    emit(
-      state.copyWith(
-        memoryCollections: dbMemories.memories.entries
-            .sorted((a, b) => a.key.compareTo(b.key))
-            .reversed
-            .map((e) {
-              final center = localToday
-                  .copyWith(year: e.key)
-                  .toLocalDateTime()
-                  .copyWith(hour: 12);
-              return Collection(
-                name: e.key.toString(),
-                contentProvider: CollectionAdHocProvider(
-                  account: account,
-                  fileIds: e.value.map((f) => f.fileId).toList(),
-                  cover: e.value
-                      .map(
-                        (e) => (
-                          comparable: e.bestDateTime.difference(center),
-                          item: e,
-                        ),
-                      )
-                      .sorted((a, b) => a.comparable.compareTo(b.comparable))
-                      .firstOrNull
-                      ?.let(
-                        (e) => DbFileDescriptorConverter.fromDb(
-                          account.userId.toString(),
-                          e.item,
-                        ),
-                      ),
+    final tripMemories = dbMemories.tripMemories
+        .where((e) => e.files.length >= _minMemoryFileCount)
+        .toList();
+    // exclude trip photos from year memories
+    final tripFileIds = tripMemories
+        .expand((e) => e.files.map((f) => f.fileId))
+        .toSet();
+
+    final items = [
+      for (final t in tripMemories)
+        _MemoryItem(
+          collection: Collection(
+            name: _getTripLocationName(t),
+            contentProvider: CollectionAdHocProvider(
+              account: account,
+              fileIds: t.files.map((f) => f.fileId).toList(),
+              cover: _pickTripCover(localToday, t.files).let(
+                (f) => DbFileDescriptorConverter.fromDb(
+                  account.userId.toString(),
+                  f,
                 ),
-              );
-            })
-            .toList(),
-      ),
-    );
+              ),
+            ),
+          ),
+          year: t.year,
+          isTrip: true,
+        ),
+      for (final e in dbMemories.memories.entries)
+        ?_buildYearMemory(localToday, e.key, e.value, tripFileIds),
+    ];
+    items.stableSort((a, b) => b.year.compareTo(a.year));
+    emit(state.copyWith(memoryCollections: items));
   }
 
   void _onTripMissingVideoPreview(
@@ -967,6 +964,82 @@ class _Bloc extends Bloc<_Event, _State>
     );
   }
 
+  String _getTripLocationName(DbTripMemory trip) {
+    if (trip.admin2Names.length == 1) {
+      return trip.admin2Names.first.name.ofLocale(locale);
+    }
+    return alpha2CodeToNameOfLocale(trip.countryCode, locale) ??
+        trip.countryCode;
+  }
+
+  DbFileDescriptor _pickTripCover(
+    Date localToday,
+    // files must be sorted by bestDateTime ascending
+    List<DbFileDescriptor> files,
+  ) {
+    final from = files.first.bestDateTime.toLocal().toDate();
+    final to = files.last.bestDateTime.toLocal().toDate();
+    // a trip may cross the new year
+    for (final year in {from.year, to.year}) {
+      final anniversary = localToday.copyWith(year: year);
+      if (anniversary.isAfterOrAt(from) && anniversary.isBeforeOrAt(to)) {
+        final center = anniversary.toLocalDateTime().copyWith(hour: 12);
+        return files.reduce(
+          (a, b) =>
+              b.bestDateTime.difference(center).abs() <
+                  a.bestDateTime.difference(center).abs()
+              ? b
+              : a,
+        );
+      }
+    }
+    return files[files.length ~/ 2];
+  }
+
+  _MemoryItem? _buildYearMemory(
+    Date localToday,
+    int year,
+    List<DbFileDescriptor> files,
+    Set<int> excludeFileIds,
+  ) {
+    final remaining = files
+        .where((f) => !excludeFileIds.contains(f.fileId))
+        .toList();
+    if (remaining.length < _minMemoryFileCount) {
+      return null;
+    }
+    final center = localToday
+        .copyWith(year: year)
+        .toLocalDateTime()
+        .copyWith(hour: 12);
+    return _MemoryItem(
+      collection: Collection(
+        name: year.toString(),
+        contentProvider: CollectionAdHocProvider(
+          account: account,
+          fileIds: remaining.map((f) => f.fileId).toList(),
+          cover: remaining
+              .map(
+                (e) => (
+                  comparable: e.bestDateTime.difference(center).abs(),
+                  item: e,
+                ),
+              )
+              .sorted((a, b) => a.comparable.compareTo(b.comparable))
+              .firstOrNull
+              ?.let(
+                (e) => DbFileDescriptorConverter.fromDb(
+                  account.userId.toString(),
+                  e.item,
+                ),
+              ),
+        ),
+      ),
+      year: year,
+      isTrip: false,
+    );
+  }
+
   final DiContainer _c;
   final Account account;
   final AnyFilesController anyFilesController;
@@ -978,6 +1051,7 @@ class _Bloc extends Bloc<_Event, _State>
   final PersonsController personsController;
   final MetadataController metadataController;
   final ServerController serverController;
+  final Locale locale;
   final double bottomAppBarHeight;
   final double draggableThumbSize;
   final double dateHeight;
@@ -1106,3 +1180,5 @@ _ItemMeasurement _measureItem(double viewWidth, double maxItemWidth) {
   final size = viewWidth / itemPerRow;
   return _ItemMeasurement(itemPerRow: itemPerRow, itemSize: size);
 }
+
+const _minMemoryFileCount = 6;

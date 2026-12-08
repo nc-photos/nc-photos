@@ -35,6 +35,7 @@ part 'database/nc_album_item_extension.dart';
 part 'database/recognize_face_extension.dart';
 part 'database/recognize_face_item_extension.dart';
 part 'database/tag_extension.dart';
+part 'database/trip_extension.dart';
 part 'database_extension.g.dart';
 
 class ByAccount {

@@ -97,7 +97,7 @@ class _State {
   final bool hasRemoteData;
 
   final bool isEnableMemoryCollection;
-  final List<Collection> memoryCollections;
+  final List<_MemoryItem> memoryCollections;
 
   final Progress? syncProgress;
 
