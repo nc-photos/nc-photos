@@ -1762,6 +1762,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Neautentifikovaný prístup. Prihláste sa znova, ak problém pretrváva';
 
   @override
+  String get errorOffline =>
+      'No internet connection. Some photos may be unavailable while offline.';
+
+  @override
   String get errorDisconnected =>
       'Nie je možné sa pripojiť. Server môže byť offline alebo vaše zariadenie odpojené';
 

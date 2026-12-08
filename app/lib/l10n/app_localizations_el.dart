@@ -1761,6 +1761,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Μη εξουσιοδοτημένη πρόσβαση. Συνδεθείτε ξανά εάν το πρόβλημα συνεχίζεται';
 
   @override
+  String get errorOffline =>
+      'No internet connection. Some photos may be unavailable while offline.';
+
+  @override
   String get errorDisconnected =>
       'Αδυναμία σύνδεσης. Ο διακομιστής ενδέχεται να είναι εκτός σύνδεσης ή η συσκευή σας δεν είναι συνδεδεμένη';
 

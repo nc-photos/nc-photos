@@ -1760,6 +1760,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Neověřený přístup. Pokud problém přetrvává, přihlaste se znovu';
 
   @override
+  String get errorOffline =>
+      'No internet connection. Some photos may be unavailable while offline.';
+
+  @override
   String get errorDisconnected =>
       'Nelze se připojit. Server může být offline nebo vaše zařízení může být odpojeno.';
 

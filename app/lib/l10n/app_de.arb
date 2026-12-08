@@ -1334,6 +1334,10 @@
 	"@errorUnauthenticated": {
 		"description": "Error message when server responds with HTTP401"
 	},
+	"errorOffline": "Keine Internetverbindung. Einige Fotos sind offline möglicherweise nicht verfügbar.",
+	"@errorOffline": {
+		"description": "Error message when the device has no internet connection; cached photos remain available"
+	},
 	"errorDisconnected": "Verbindung konnte nicht hergestellt werden. Der Server ist möglicherweise offline oder Ihr Gerät ist möglicherweise nicht verbunden",
 	"@errorDisconnected": {
 		"description": "Error message when the app can't connect to the server"

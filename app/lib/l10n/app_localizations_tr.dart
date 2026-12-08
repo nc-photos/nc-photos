@@ -1756,6 +1756,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Erişim kimliğiniz doğrulanamadı. Sorun devam ederse lütfen tekrar oturum açın';
 
   @override
+  String get errorOffline =>
+      'No internet connection. Some photos may be unavailable while offline.';
+
+  @override
   String get errorDisconnected =>
       'Bağlantı başarısız. Sunucu çevrimdışı olabilir veya cihazınızın bağlantısı kesilmiş olabilir';
 

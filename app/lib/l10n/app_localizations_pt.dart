@@ -1759,6 +1759,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Acesso não autenticado. Por favor faça login novamente se o problema persistir';
 
   @override
+  String get errorOffline =>
+      'No internet connection. Some photos may be unavailable while offline.';
+
+  @override
   String get errorDisconnected =>
       'Não foi possível conectar. O servidor pode estar offline ou o seu dispositivo pode estar desconectado da rede';
 
