@@ -269,6 +269,10 @@ extension SqliteDbFileExtension on SqliteDb {
       account,
       DbFileKey.byId(fileId),
     ).notNull();
+    if (relativePath != null) {
+      await _invalidateDirScanByRowIds(account, rowId);
+      await invalidateDirScan(account: account, relativePath: relativePath);
+    }
     final q = update(accountFiles)
       ..where((t) => t.rowId.equals(rowId.accountFileRowId));
     await q.write(
@@ -428,6 +432,17 @@ extension SqliteDbFileExtension on SqliteDb {
   }) async {
     _log.info("[syncDirFiles] files: [length: ${objs.length}]");
     final sqlAccount = await accountOf(account);
+    final self = objs.firstWhere(
+      (f) => dirFile.fileId != null
+          ? f.file.fileId.value == dirFile.fileId
+          : f.accountFile.relativePath.value == dirFile.relativePath,
+    );
+    // Saving a listing certifies only its immediate contents. A caller doing
+    // recursive sync will explicitly record completion after its children.
+    await invalidateDirScan(
+      account: ByAccount.sql(sqlAccount),
+      relativePath: self.accountFile.relativePath.value,
+    );
     // query list of rowIds for files
     final rowIds = await _accountFileRowIdsOf(
       ByAccount.sql(sqlAccount),
@@ -803,6 +818,7 @@ extension SqliteDbFileExtension on SqliteDb {
       _log.severe("[deleteFile] file not found: $file");
       throw StateError("File not found");
     }
+    await _invalidateDirScanByRowIds(account, rowId);
     await _deleteFilesByRowIds(
       account: dbAccount,
       fileRowIds: [rowId.fileRowId],
@@ -836,6 +852,82 @@ extension SqliteDbFileExtension on SqliteDb {
     );
   }
 
+  Future<Map<int, String>> getCompletedDirScanEtags({
+    required ByAccount account,
+    required String relativePath,
+  }) async {
+    final query = _queryFiles().let((q) {
+      q
+        ..setQueryMode(
+          FilesQueryMode.expression,
+          expressions: [files.fileId, accountFiles.completedScanEtag],
+        )
+        ..setAccount(account);
+      if (relativePath.isNotEmpty) {
+        q
+          ..byOrRelativePath(relativePath)
+          ..byOrRelativePathPattern("$relativePath/%");
+      }
+      return q.build();
+    });
+    query
+      ..where(files.isCollection.equals(true))
+      ..where(accountFiles.completedScanEtag.isNotNull());
+    return Map.fromEntries(
+      await query
+          .map(
+            (r) => MapEntry(
+              r.read(files.fileId)!,
+              r.read(accountFiles.completedScanEtag)!,
+            ),
+          )
+          .get(),
+    );
+  }
+
+  Future<void> invalidateDirScan({
+    required ByAccount account,
+    required String relativePath,
+  }) async {
+    final sqlAccount = await accountOf(account);
+    // Exact paths avoid treating SQL LIKE wildcards in filenames specially.
+    final ancestors = <String>[""];
+    final components = relativePath.split("/");
+    for (var i = 1; i <= components.length; ++i) {
+      ancestors.add(components.take(i).join("/"));
+    }
+    await (update(accountFiles)..where(
+          (t) =>
+              t.account.equals(sqlAccount.rowId) &
+              t.relativePath.isIn(ancestors),
+        ))
+        .write(const AccountFilesCompanion(completedScanEtag: Value(null)));
+  }
+
+  Future<void> completeDirScan({
+    required ByAccount account,
+    required int fileId,
+    required String etag,
+  }) async {
+    final rowIds = await _accountFileRowIdsOfSingle(
+      account,
+      DbFileKey.byId(fileId),
+    ).notNull();
+    await (update(accountFiles)
+          ..where((t) => t.rowId.equals(rowIds.accountFileRowId)))
+        .write(AccountFilesCompanion(completedScanEtag: Value(etag)));
+  }
+
+  Future<void> _invalidateDirScanByRowIds(
+    ByAccount account,
+    AccountFileRowIds rowIds,
+  ) async {
+    final file = await (select(
+      accountFiles,
+    )..where((t) => t.rowId.equals(rowIds.accountFileRowId))).getSingle();
+    await invalidateDirScan(account: account, relativePath: file.relativePath);
+  }
+
   Future<void> truncateDir({
     required ByAccount account,
     required DbFileKey dir,
@@ -846,6 +938,7 @@ extension SqliteDbFileExtension on SqliteDb {
       _log.severe("[truncateDir] dir not found: $dir");
       throw StateError("File not found");
     }
+    await _invalidateDirScanByRowIds(account, rowId);
 
     // remove children
     final childIdsQuery = selectOnly(dirFiles)

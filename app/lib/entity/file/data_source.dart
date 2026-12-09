@@ -524,8 +524,12 @@ class IntermediateSyncState {
 
 @npLog
 class FileCachedDataSource implements FileDataSource {
-  FileCachedDataSource(this._c, {this.shouldCheckCache = false})
-    : _sqliteDbSrc = FileSqliteDbDataSource(_c);
+  FileCachedDataSource(
+    this._c, {
+    this.shouldCheckCache = false,
+    FileWebdavDataSource? remoteSrc,
+  }) : _sqliteDbSrc = FileSqliteDbDataSource(_c),
+       _remoteSrc = remoteSrc ?? const FileWebdavDataSource();
 
   @override
   Future<List<File>> list(Account account, File dir) async {
@@ -779,7 +783,7 @@ class FileCachedDataSource implements FileDataSource {
   final DiContainer _c;
   final bool shouldCheckCache;
 
-  final _remoteSrc = const FileWebdavDataSource();
+  final FileWebdavDataSource _remoteSrc;
   final FileSqliteDbDataSource _sqliteDbSrc;
 }
 

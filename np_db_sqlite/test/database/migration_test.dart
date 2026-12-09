@@ -30,7 +30,7 @@ void main() {
       addTearDown(db.close);
 
       await _expectIndex(db);
-      expect(await _version(db), 11);
+      expect(await _version(db), db.schemaVersion);
       await _expectIndexedLookup(db);
     });
 
@@ -103,7 +103,7 @@ void main() {
         final db = SqliteDb(executor: NativeDatabase(file));
         try {
           await _expectIndex(db);
-          expect(await _version(db), 11);
+          expect(await _version(db), db.schemaVersion);
           expect(await _snapshot(db), before);
           final groups = await _queryGroups(db, account);
           for (var i = 0; i < groups.length; ++i) {
@@ -130,7 +130,7 @@ void main() {
         final reopened = SqliteDb(executor: NativeDatabase(file));
         try {
           await _expectIndex(reopened);
-          expect(await _version(reopened), 11);
+          expect(await _version(reopened), reopened.schemaVersion);
           expect(await _snapshot(reopened), before);
         } finally {
           await reopened.close();
@@ -180,7 +180,7 @@ void main() {
       final db = SqliteDb(executor: NativeDatabase(file));
       try {
         await _expectIndex(db);
-        expect(await _version(db), 11);
+        expect(await _version(db), db.schemaVersion);
         expect(
           (await db.customSelect("SELECT * FROM files ORDER BY row_id;").get())
               .map((r) => r.data)
@@ -236,7 +236,13 @@ Future<Map<String, List<Map<String, dynamic>>>> _snapshot(SqliteDb db) async {
           'SELECT rowid, * FROM "${table.actualTableName}" ORDER BY rowid;',
         )
         .get();
-    result[table.actualTableName] = rows.map((r) => r.data).toList();
+    result[table.actualTableName] = rows
+        .map(
+          (r) => Map<String, dynamic>.from(r.data)
+            ..remove('completed_scan_etag')
+            ..remove('xmp_version'),
+        )
+        .toList();
   }
   return result;
 }
@@ -276,6 +282,9 @@ Future<void> _insertFixtures(SqliteDb db, DbAccount account) async {
     await util.insertFiles(db, account, files);
     await util.insertFiles(db, otherAccount, otherFiles);
   });
+  if (db.schemaVersion == 10) {
+    await db.customStatement("ALTER TABLE images DROP COLUMN xmp_version;");
+  }
 }
 
 Future<List<List<_Group>>> _queryGroups(SqliteDb db, DbAccount account) async {
@@ -312,7 +321,7 @@ Future<List<List<_Group>>> _queryGroups(SqliteDb db, DbAccount account) async {
       .toList();
 }
 
-// V10 and V11 have identical tables. Remove only the new index to produce a
+// Remove newer columns and indexes to produce a
 // populated V10 database, then exercise Drift's migration by closing/reopening.
 class _Version10Db extends SqliteDb {
   _Version10Db({required super.executor});
@@ -326,7 +335,18 @@ class _Version10Db extends SqliteDb {
     return MigrationStrategy(
       onCreate: (m) async {
         await current.onCreate(m);
-        await customStatement("DROP INDEX IF EXISTS $_indexName;");
+        await customStatement(
+          "ALTER TABLE account_files DROP COLUMN completed_scan_etag;",
+        );
+        for (final name in [
+          _indexName,
+          "image_location_ids_geoname_id_index",
+          "image_location_names_geoname_id_index",
+          "account_files_account_best_date_time_index",
+          "image_locations_country_code_index",
+        ]) {
+          await customStatement('DROP INDEX IF EXISTS "$name";');
+        }
       },
       beforeOpen: current.beforeOpen,
     );
