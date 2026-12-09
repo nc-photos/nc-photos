@@ -294,7 +294,11 @@ class AnyFileNextcloudEnsureXmpWorker implements AnyFileEnsureXmpWorker {
       rethrow;
     }
     try {
-      await filesController.updateProperty([file], metadata: OrNull(metadata));
+      await filesController.updateProperty(
+        [file],
+        metadata: OrNull(metadata),
+        errorBuilder: (_) => null,
+      );
     } catch (e, stackTrace) {
       _log.severe(
         "[ensure] Failed while UpdateProperty: ${_provider.file.fdPath}",
