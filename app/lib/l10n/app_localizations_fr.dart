@@ -1773,6 +1773,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Accès non authentifié. Veuillez vous reconnecter si le problème persiste';
 
   @override
+  String get errorOffline =>
+      'No internet connection. Some photos may be unavailable while offline.';
+
+  @override
   String get errorDisconnected =>
       'Impossible de se connecter. Le serveur peut être hors ligne ou votre appareil peut être déconnecté';
 

@@ -1751,6 +1751,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Неавторизованный доступ. Если ошибка возникает снова, попробуйте перелогиниться';
 
   @override
+  String get errorOffline =>
+      'No internet connection. Some photos may be unavailable while offline.';
+
+  @override
   String get errorDisconnected =>
       'Не удаётся подключиться. Сервер может быть недоступен либо ваше устройство не подключено к сети';
 

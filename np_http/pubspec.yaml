@@ -17,5 +17,7 @@ dependencies:
 
 dev_dependencies:
   dart_style: 3.1.14
+  flutter_test:
+    sdk: flutter
   np_lints:
     path: ../np_lints
