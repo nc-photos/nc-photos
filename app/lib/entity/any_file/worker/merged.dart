@@ -160,3 +160,14 @@ class AnyFileMergedReplaceWithBackupWorker
   final AnyFileReplaceWithBackupWorker _remoteDelegate;
   final AnyFileReplaceWithBackupWorker _localDelegate;
 }
+
+class AnyFileMergedEnsureXmpWorker implements AnyFileEnsureXmpWorker {
+  const AnyFileMergedEnsureXmpWorker()
+    : _delegate = const AnyFileLocalEnsureXmpWorker();
+
+  @override
+  Future<void> ensure({required int minVersion}) =>
+      _delegate.ensure(minVersion: minVersion);
+
+  final AnyFileEnsureXmpWorker _delegate;
+}

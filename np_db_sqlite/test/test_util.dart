@@ -110,6 +110,7 @@ class FilesBuilder {
             xmp: null,
             dateTime: null,
             src: 0,
+            xmpVersion: null,
           )
         : imageData.obj,
     location: location,

@@ -318,6 +318,7 @@ abstract class $DbImageDataCopyWithWorker {
     JsonObj? xmp,
     DateTime? dateTime,
     int? src,
+    int? xmpVersion,
   });
 }
 
@@ -334,6 +335,7 @@ class _$DbImageDataCopyWithWorkerImpl implements $DbImageDataCopyWithWorker {
     dynamic xmp = copyWithNull,
     dynamic dateTime = copyWithNull,
     dynamic src = copyWithNull,
+    dynamic xmpVersion = copyWithNull,
   }) {
     return DbImageData(
       lastUpdated: lastUpdated as DateTime? ?? that.lastUpdated,
@@ -346,6 +348,9 @@ class _$DbImageDataCopyWithWorkerImpl implements $DbImageDataCopyWithWorker {
           ? that.dateTime
           : dateTime as DateTime?,
       src: src == copyWithNull ? that.src : src as int?,
+      xmpVersion: xmpVersion == copyWithNull
+          ? that.xmpVersion
+          : xmpVersion as int?,
     );
   }
 
@@ -771,7 +776,7 @@ extension _$DbFileDescriptorToString on DbFileDescriptor {
 extension _$DbImageDataToString on DbImageData {
   String _$toString() {
     // ignore: unnecessary_string_interpolations
-    return "DbImageData {lastUpdated: $lastUpdated, fileEtag: $fileEtag, width: $width, height: $height, exif: $exif, xmp: $xmp, dateTime: $dateTime, src: $src}";
+    return "DbImageData {lastUpdated: $lastUpdated, fileEtag: $fileEtag, width: $width, height: $height, exif: $exif, xmp: $xmp, dateTime: $dateTime, src: $src, xmpVersion: $xmpVersion}";
   }
 }
 

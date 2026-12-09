@@ -8,7 +8,6 @@ import 'package:nc_photos/entity/any_file/presenter/local.dart';
 import 'package:nc_photos/entity/any_file/presenter/merged.dart';
 import 'package:nc_photos/entity/any_file/presenter/nextcloud.dart';
 import 'package:video_player/video_player.dart';
-import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 /// Perform various ui logics with a file
 abstract interface class AnyFilePresenterFactory {

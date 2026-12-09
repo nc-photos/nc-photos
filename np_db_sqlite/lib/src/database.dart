@@ -160,6 +160,7 @@ class SqliteDb extends _$SqliteDb {
           }
           if (from < 11) {
             await _createIndexV11(m);
+            await m.addColumn(images, images.xmpVersion);
           }
         });
       } catch (e, stackTrace) {

@@ -288,6 +288,7 @@ extension SqliteDbFileExtension on SqliteDb {
             xmpRaw: Value(imageData.obj!.xmp?.let(jsonEncode)),
             dateTimeOriginal: Value(imageData.obj!.dateTime),
             src: Value(imageData.obj!.src),
+            xmpVersion: Value(imageData.obj!.xmpVersion),
           ),
         );
       }

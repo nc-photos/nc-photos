@@ -17,6 +17,7 @@ class _State {
     required this.videoIsLooping,
     required this.videoVolume,
     this.contentHeight,
+    this.livePhotoType,
     this.onTapAt,
     this.onLongPressStartAt,
     this.frameBuilder,
@@ -26,6 +27,7 @@ class _State {
 
   factory _State.init({
     required bool shouldPlayLivePhoto,
+    required LivePhotoType? livePhotoType,
     required bool canZoom,
     required bool canPlay,
     required bool canLoop,
@@ -35,6 +37,7 @@ class _State {
     required Widget Function(BuildContext context, Widget child)? frameBuilder,
   }) => _State(
     shouldPlayLivePhoto: shouldPlayLivePhoto,
+    livePhotoType: livePhotoType,
     canZoom: canZoom,
     canPlay: canPlay,
     canLoop: canLoop,
@@ -63,6 +66,7 @@ class _State {
   final bool isZoomed;
   final bool isPlaying;
   final double? contentHeight;
+  final LivePhotoType? livePhotoType;
 
   // video player
   final double videoAspectRatio;
@@ -239,6 +243,16 @@ class _SetFrameBuilderCallback implements _Event {
   String toString() => _$toString();
 
   final Widget Function(BuildContext context, Widget child)? value;
+}
+
+@toString
+class _SetLivePhotoType implements _Event {
+  const _SetLivePhotoType(this.value);
+
+  @override
+  String toString() => _$toString();
+
+  final LivePhotoType? value;
 }
 
 @toString

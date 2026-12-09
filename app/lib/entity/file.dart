@@ -44,6 +44,7 @@ class Metadata with EquatableMixin {
     this.exif,
     this.xmp,
     required this.src,
+    this.xmpVersion,
   }) : lastUpdated = (lastUpdated ?? clock.now()).toUtc();
 
   @override
@@ -126,6 +127,7 @@ class Metadata with EquatableMixin {
           ? null
           : Xmp.fromJson(result["xmp"].cast<String, dynamic>()),
       src: MetadataSrc.fromValue(result["src"]),
+      xmpVersion: result["xmpVersion"],
     );
   }
 
@@ -139,6 +141,7 @@ class Metadata with EquatableMixin {
       if (exif != null) "exif": exif!.toJson(),
       if (xmp != null) "xmp": xmp!.toJson(),
       "src": src.index,
+      if (xmpVersion != null) "xmpVersion": xmpVersion,
     };
   }
 
@@ -149,6 +152,7 @@ class Metadata with EquatableMixin {
     int? imageHeight,
     Exif? exif,
     Xmp? xmp,
+    int? xmpVersion,
   }) {
     return Metadata(
       lastUpdated: lastUpdated == null
@@ -160,6 +164,7 @@ class Metadata with EquatableMixin {
       exif: exif ?? this.exif,
       xmp: xmp ?? this.xmp,
       src: src,
+      xmpVersion: xmpVersion ?? this.xmpVersion,
     );
   }
 
@@ -259,6 +264,7 @@ class Metadata with EquatableMixin {
     imageHeight,
     // exif is handled separately, see [equals]
     src,
+    xmpVersion,
   ];
 
   final DateTime lastUpdated;
@@ -270,6 +276,7 @@ class Metadata with EquatableMixin {
   final Exif? exif;
   final Xmp? xmp;
   final MetadataSrc src;
+  final int? xmpVersion;
 
   /// versioning of this class, use to upgrade old persisted metadata
   static const version = 6;
