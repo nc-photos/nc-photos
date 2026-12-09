@@ -398,4 +398,28 @@ extension SqliteDbImageLocationExtension on SqliteDb {
         .map((r) => (lat: r.latitude!, lng: r.longitude!))
         .getSingleOrNull();
   }
+
+  Future<Map<int, LocalizedString>> queryImageLocationNames({
+    required Iterable<int> geonameIds,
+  }) async {
+    _log.info(
+      "[queryImageLocationNames] geonameIds: [length: ${geonameIds.length}]",
+    );
+    if (geonameIds.isEmpty) {
+      return const {};
+    }
+    final results = await geonameIds.withPartition((sublist) async {
+      final query = select(imageLocationNames)
+        ..where((t) => t.geonameId.isIn(sublist));
+      final nameMap = <int, Map<String, String>>{};
+      for (final e in await query.get()) {
+        nameMap[e.geonameId] ??= <String, String>{};
+        nameMap[e.geonameId]![e.lang] = e.name;
+      }
+      return nameMap.entries.map(
+        (e) => MapEntry(e.key, LocalizedString(e.value)),
+      );
+    }, _maxByFileIdsSize);
+    return results.toMap();
+  }
 }

@@ -481,8 +481,8 @@ class NpDbSqlite implements NpDb {
     List<String>? excludeRelativeRoots,
     List<String>? mimes,
   }) async {
-    final result = await _db.use((db) async {
-      return await db.queryFileDescriptorMemories(
+    final (files, trips, admin2Names) = await _db.use((db) async {
+      final files = await db.queryFileDescriptorMemories(
         account: ByAccount.db(account),
         at: at,
         radius: radius,
@@ -490,12 +490,42 @@ class NpDbSqlite implements NpDb {
         excludeRelativeRoots: excludeRelativeRoots,
         mimes: mimes,
       );
+      final trips = await db.queryTrips(
+        account: ByAccount.db(account),
+        files: files,
+        includeRelativeRoots: includeRelativeRoots,
+        excludeRelativeRoots: excludeRelativeRoots,
+        mimes: mimes,
+      );
+      final admin2Names = await db.queryImageLocationNames(
+        geonameIds: trips.expand((e) => e.admin2GeonameIds).toSet(),
+      );
+      return (files, trips, admin2Names);
     });
     final memories = <int, List<DbFileDescriptor>>{};
-    for (final r in result.map(FileDescriptorConverter.fromSql)) {
-      (memories[r.bestDateTime.year] ??= <DbFileDescriptor>[]).add(r);
+    for (final f in files) {
+      (memories[f.fd.bestDateTime.toLocal().year] ??= <DbFileDescriptor>[]).add(
+        FileDescriptorConverter.fromSql(f.fd),
+      );
     }
-    return DbFilesMemory(memories: memories);
+    final tripMemories = trips
+        .map(
+          (e) => DbTripMemory(
+            countryCode: e.countryCode,
+            year: e.year,
+            admin2Names: e.admin2GeonameIds
+                .map(
+                  (id) => admin2Names[id]?.let(
+                    (name) => DbLocationName(geonameId: id, name: name),
+                  ),
+                )
+                .nonNulls
+                .toList(),
+            files: e.files.map(FileDescriptorConverter.fromSql).toList(),
+          ),
+        )
+        .toList();
+    return DbFilesMemory(memories: memories, tripMemories: tripMemories);
   }
 
   @override

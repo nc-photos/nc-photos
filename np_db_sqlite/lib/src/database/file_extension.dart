@@ -72,6 +72,18 @@ class QueryFileIdResult {
   final String? filename;
 }
 
+class FileWithLocationResult {
+  const FileWithLocationResult({
+    required this.fd,
+    this.countryCode,
+    this.admin2GeonameId,
+  });
+
+  final FileDescriptor fd;
+  final String? countryCode;
+  final int? admin2GeonameId;
+}
+
 extension SqliteDbFileExtension on SqliteDb {
   /// Return files located inside [dir]
   Future<List<CompleteFile>> queryFilesByDirKey({
@@ -965,7 +977,7 @@ extension SqliteDbFileExtension on SqliteDb {
 
   /// Query files descriptors whose date is lying in a specific month and day
   /// range
-  Future<List<FileDescriptor>> queryFileDescriptorMemories({
+  Future<List<FileWithLocationResult>> queryFileDescriptorMemories({
     required ByAccount account,
     required Date at,
     required int radius,
@@ -974,7 +986,7 @@ extension SqliteDbFileExtension on SqliteDb {
     List<String>? mimes,
   }) async {
     _log.info(
-      "[queryFileDescriptorMemoryGroups] "
+      "[queryFileDescriptorMemories] "
       "at: $at, "
       "radius: $radius, "
       "includeRelativeRoots: $includeRelativeRoots, "
@@ -989,45 +1001,18 @@ extension SqliteDbFileExtension on SqliteDb {
     final localTimeColumn = accountFiles.bestDateTime.modify(
       const DateTimeModifier.localTime(),
     );
-    final query = _queryFiles().let((q) {
-      q
-        ..setQueryMode(
-          FilesQueryMode.expression,
-          expressions: [
-            accountFiles.relativePath,
-            files.fileId,
-            files.contentType,
-            accountFiles.isArchived,
-            accountFiles.isFavorite,
-            accountFiles.bestDateTime,
-          ],
-        )
-        ..setAccount(account)
-        ..byArchived(false);
-      if (includeRelativeRoots != null) {
-        if (includeRelativeRoots.none((p) => p.isEmpty)) {
-          for (final r in includeRelativeRoots) {
-            q.byOrRelativePathPattern("$r/%");
-          }
-        }
-      }
-      return q.build();
-    });
-    if (excludeRelativeRoots != null) {
-      for (final r in excludeRelativeRoots) {
-        query.where(accountFiles.relativePath.like("$r/%").not());
-      }
-    }
-    if (mimes != null) {
-      query.where(files.contentType.isIn(mimes));
-    } else {
-      query.where(files.isCollection.isNotValue(true));
-    }
-    query.where(
-      accountFiles.bestDateTime.isSmallerThanValue(
-        at.add(month: -11).toLocalDateTime(),
-      ),
-    );
+    final query =
+        _buildCommonFileQuery(
+          account: account,
+          onSetupQuery: _setupFileWithLocationQuery,
+          includeRelativeRoots: includeRelativeRoots,
+          excludeRelativeRoots: excludeRelativeRoots,
+          mimes: mimes,
+        )..where(
+          accountFiles.bestDateTime.isSmallerThanValue(
+            at.add(month: -11).toLocalDateTime(),
+          ),
+        );
     Expression<bool>? dateExp;
     for (final d in dates) {
       final thisExp =
@@ -1040,19 +1025,7 @@ extension SqliteDbFileExtension on SqliteDb {
       }
     }
     query.where(dateExp!.isValue(true));
-    final results = await query
-        .map(
-          (r) => FileDescriptor(
-            relativePath: r.read(accountFiles.relativePath)!,
-            fileId: r.read(files.fileId)!,
-            contentType: r.read(files.contentType),
-            isArchived: r.read(accountFiles.isArchived),
-            isFavorite: r.read(accountFiles.isFavorite),
-            bestDateTime: r.read(accountFiles.bestDateTime)!.toUtc(),
-          ),
-        )
-        .get();
-    return results;
+    return query.map(_readFileWithLocationResult).get();
   }
 
   /// Update Db files
@@ -1399,6 +1372,83 @@ extension SqliteDbFileExtension on SqliteDb {
           ),
         )
         .get();
+  }
+
+  JoinedSelectStatement _buildCommonFileQuery({
+    required ByAccount account,
+    required void Function(FilesQueryBuilder builder) onSetupQuery,
+    List<String>? includeRelativeRoots,
+    List<String>? excludeRelativeRoots,
+    List<String>? mimes,
+  }) {
+    final query = _queryFiles().let((q) {
+      onSetupQuery(q);
+      q
+        ..setAccount(account)
+        ..byArchived(false);
+      if (includeRelativeRoots != null &&
+          includeRelativeRoots.none((p) => p.isEmpty)) {
+        for (final r in includeRelativeRoots) {
+          q.byOrRelativePathPattern("$r/%");
+        }
+      }
+      return q.build();
+    });
+    for (final r in excludeRelativeRoots ?? const <String>[]) {
+      query.where(accountFiles.relativePath.like("$r/%").not());
+    }
+    if (mimes != null) {
+      query.where(files.contentType.isIn(mimes));
+    } else {
+      query.where(files.isCollection.isNotValue(true));
+    }
+    return query;
+  }
+
+  /// Setup a query for [_readFileWithLocationResult]
+  void _setupFileWithLocationQuery(FilesQueryBuilder builder) {
+    builder
+      ..setQueryMode(
+        FilesQueryMode.expression,
+        expressions: [
+          accountFiles.relativePath,
+          files.fileId,
+          files.contentType,
+          accountFiles.isArchived,
+          accountFiles.isFavorite,
+          accountFiles.bestDateTime,
+          imageLocations.countryCode,
+          imageLocationIds.geonameId,
+        ],
+      )
+      ..setExtraJoins([
+        leftOuterJoin(
+          imageLocations,
+          imageLocations.accountFile.equalsExp(accountFiles.rowId),
+          useColumns: false,
+        ),
+        leftOuterJoin(
+          imageLocationIds,
+          imageLocationIds.accountFile.equalsExp(accountFiles.rowId) &
+              imageLocationIds.type.equalsValue(ImageLocationType.admin2),
+          useColumns: false,
+        ),
+      ]);
+  }
+
+  FileWithLocationResult _readFileWithLocationResult(TypedResult r) {
+    return FileWithLocationResult(
+      fd: FileDescriptor(
+        relativePath: r.read(accountFiles.relativePath)!,
+        fileId: r.read(files.fileId)!,
+        contentType: r.read(files.contentType),
+        isArchived: r.read(accountFiles.isArchived),
+        isFavorite: r.read(accountFiles.isFavorite),
+        bestDateTime: r.read(accountFiles.bestDateTime)!.toUtc(),
+      ),
+      countryCode: r.read(imageLocations.countryCode),
+      admin2GeonameId: r.read(imageLocationIds.geonameId),
+    );
   }
 }
 

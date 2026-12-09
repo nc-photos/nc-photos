@@ -59,7 +59,10 @@ extension $DbFilesSummaryCopyWith on DbFilesSummary {
 }
 
 abstract class $DbFilesMemoryCopyWithWorker {
-  DbFilesMemory call({Map<int, List<DbFileDescriptor>>? memories});
+  DbFilesMemory call({
+    Map<int, List<DbFileDescriptor>>? memories,
+    List<DbTripMemory>? tripMemories,
+  });
 }
 
 class _$DbFilesMemoryCopyWithWorkerImpl
@@ -67,9 +70,10 @@ class _$DbFilesMemoryCopyWithWorkerImpl
   _$DbFilesMemoryCopyWithWorkerImpl(this.that);
 
   @override
-  DbFilesMemory call({dynamic memories}) {
+  DbFilesMemory call({dynamic memories, dynamic tripMemories}) {
     return DbFilesMemory(
       memories: memories as Map<int, List<DbFileDescriptor>>? ?? that.memories,
+      tripMemories: tripMemories as List<DbTripMemory>? ?? that.tripMemories,
     );
   }
 
@@ -80,6 +84,44 @@ extension $DbFilesMemoryCopyWith on DbFilesMemory {
   $DbFilesMemoryCopyWithWorker get copyWith => _$copyWith;
   $DbFilesMemoryCopyWithWorker get _$copyWith =>
       _$DbFilesMemoryCopyWithWorkerImpl(this);
+}
+
+abstract class $DbTripMemoryCopyWithWorker {
+  DbTripMemory call({
+    String? countryCode,
+    int? year,
+    Set<int>? admin2GeonameIds,
+    List<DbLocationName>? admin2Names,
+    List<DbFileDescriptor>? files,
+  });
+}
+
+class _$DbTripMemoryCopyWithWorkerImpl implements $DbTripMemoryCopyWithWorker {
+  _$DbTripMemoryCopyWithWorkerImpl(this.that);
+
+  @override
+  DbTripMemory call({
+    dynamic countryCode,
+    dynamic year,
+    dynamic admin2GeonameIds,
+    dynamic admin2Names,
+    dynamic files,
+  }) {
+    return DbTripMemory(
+      countryCode: countryCode as String? ?? that.countryCode,
+      year: year as int? ?? that.year,
+      admin2Names: admin2Names as List<DbLocationName>? ?? that.admin2Names,
+      files: files as List<DbFileDescriptor>? ?? that.files,
+    );
+  }
+
+  final DbTripMemory that;
+}
+
+extension $DbTripMemoryCopyWith on DbTripMemory {
+  $DbTripMemoryCopyWithWorker get copyWith => _$copyWith;
+  $DbTripMemoryCopyWithWorker get _$copyWith =>
+      _$DbTripMemoryCopyWithWorkerImpl(this);
 }
 
 abstract class $DbFileMissingMetadataResultCopyWithWorker {
@@ -175,7 +217,14 @@ extension _$DbFilesSummaryToString on DbFilesSummary {
 extension _$DbFilesMemoryToString on DbFilesMemory {
   String _$toString() {
     // ignore: unnecessary_string_interpolations
-    return "DbFilesMemory {memories: $memories}";
+    return "DbFilesMemory {memories: $memories, tripMemories: [length: ${tripMemories.length}]}";
+  }
+}
+
+extension _$DbTripMemoryToString on DbTripMemory {
+  String _$toString() {
+    // ignore: unnecessary_string_interpolations
+    return "DbTripMemory {countryCode: $countryCode, year: $year, admin2Names: [length: ${admin2Names.length}], files: [length: ${files.length}]}";
   }
 }
 

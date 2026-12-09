@@ -186,13 +186,38 @@ class DbFilesSummary {
 @genCopyWith
 @toString
 class DbFilesMemory {
-  const DbFilesMemory({required this.memories});
+  const DbFilesMemory({required this.memories, required this.tripMemories});
 
   @override
   String toString() => _$toString();
 
   /// Mapping year to files
   final Map<int, List<DbFileDescriptor>> memories;
+
+  /// Group files by trip instead of year. A trip is defined as a short
+  /// continuous period of photos where the location differ with other photos
+  /// taken at "home". A trip groups files either by country, or by admin2 in
+  /// the home country
+  final List<DbTripMemory> tripMemories;
+}
+
+@genCopyWith
+@toString
+class DbTripMemory {
+  const DbTripMemory({
+    required this.year,
+    required this.countryCode,
+    required this.admin2Names,
+    required this.files,
+  });
+
+  @override
+  String toString() => _$toString();
+
+  final int year;
+  final String countryCode;
+  final List<DbLocationName> admin2Names;
+  final List<DbFileDescriptor> files;
 }
 
 @genCopyWith
