@@ -215,5 +215,29 @@ class SqliteDb extends _$SqliteDb {
         "CREATE INDEX IF NOT EXISTS image_location_ids_account_file_index ON image_location_ids(account_file);",
       ),
     );
+    await m.createIndex(
+      Index(
+        "image_location_ids_geoname_id_index",
+        "CREATE INDEX image_location_ids_geoname_id_index ON image_location_ids(geoname_id);",
+      ),
+    );
+    await m.createIndex(
+      Index(
+        "image_location_names_geoname_id_index",
+        "CREATE INDEX image_location_names_geoname_id_index ON image_location_names(geoname_id);",
+      ),
+    );
+    await m.createIndex(
+      Index(
+        "account_files_account_best_date_time_index",
+        "CREATE INDEX account_files_account_best_date_time_index ON account_files(account, best_date_time);",
+      ),
+    );
+    await m.createIndex(
+      Index(
+        "image_locations_country_code_index",
+        "CREATE INDEX image_locations_country_code_index ON image_locations(country_code);",
+      ),
+    );
   }
 }
