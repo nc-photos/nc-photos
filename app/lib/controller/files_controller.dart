@@ -245,7 +245,7 @@ class FilesController {
               if (isArchived?.obj == false ||
                   (!f.fdIsArchived && isArchived == null)) {
                 /// file not archived or to be set false
-                if (next.containsKey(dstKey)) {
+                if (!next.containsKey(dstKey)) {
                   next[dstKey] = const DbFilesSummaryItem(count: 1);
                 } else {
                   next[dstKey] = original.copyWith(count: original.count + 1);
