@@ -225,6 +225,13 @@ class FilesController {
         _summaryStreamController.addWithValue((value) {
           final next = Map.of(value.summary.items);
           for (final f in files) {
+            final isDateTimeChanged = _isMetadataChangingDateTime(f, metadata);
+            if (overrideDateTime == null &&
+                isArchived == null &&
+                !isDateTimeChanged) {
+              // nothing changed
+              continue;
+            }
             final key = f.fdDateTime.toLocal().toDate();
             final dstKey = overrideDateTime == null
                 ? key
@@ -241,7 +248,8 @@ class FilesController {
                 next[key] = original.copyWith(count: nextCount);
               }
             }
-            if (dstKey != null && metadata == null) {
+            if (dstKey != null &&
+                (overrideDateTime != null || !isDateTimeChanged)) {
               if (isArchived?.obj == false ||
                   (!f.fdIsArchived && isArchived == null)) {
                 /// file not archived or to be set false
@@ -762,7 +770,9 @@ class FilesController {
           fdDateTime: overrideDateTime?.obj,
           fdIsFavorite: isFavorite,
         );
-        if (OrNull.isSetNull(overrideDateTime) || metadata != null) {
+        if (OrNull.isSetNull(overrideDateTime) ||
+            (overrideDateTime == null &&
+                _isMetadataChangingDateTime(original, metadata))) {
           outdated.add(f.fdId);
         }
       }
@@ -788,6 +798,20 @@ class FilesController {
       }
     }
     _timelineQueriedRanges = results;
+  }
+
+  bool _isMetadataChangingDateTime(
+    FileDescriptor file,
+    OrNull<Metadata>? metadata,
+  ) {
+    if (metadata == null) {
+      return false;
+    }
+    if (file is File && file.overrideDateTime != null) {
+      return false;
+    }
+    final dateTime = metadata.obj?.dateTime;
+    return dateTime == null || !dateTime.isAtSameMomentAs(file.fdDateTime);
   }
 
   final DiContainer _c;
