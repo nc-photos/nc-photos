@@ -39,7 +39,7 @@ class SqliteDb extends _$SqliteDb {
   static late final SqliteDb inst;
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -107,7 +107,7 @@ class SqliteDb extends _$SqliteDb {
 
       await _createIndexV2(m);
       await _createIndexV10(m);
-      await _createIndexV11(m);
+      await _createIndexV12(m);
     },
     onUpgrade: (m, from, to) async {
       _log.info("[onUpgrade] $from -> $to");
@@ -159,8 +159,10 @@ class SqliteDb extends _$SqliteDb {
             await _createIndexV10(m);
           }
           if (from < 11) {
-            await _createIndexV11(m);
             await m.addColumn(images, images.xmpVersion);
+          }
+          if (from < 12) {
+            await _createIndexV12(m);
           }
         });
       } catch (e, stackTrace) {
@@ -208,7 +210,7 @@ class SqliteDb extends _$SqliteDb {
     );
   }
 
-  Future<void> _createIndexV11(Migrator m) async {
+  Future<void> _createIndexV12(Migrator m) async {
     await m.createIndex(
       Index(
         "image_location_ids_account_file_index",
