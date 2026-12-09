@@ -102,7 +102,7 @@ class HomePhotos2 extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) => _Bloc(
+          create: (_) => _Bloc(
             KiwiContainer().resolve(),
             account: accountController.account,
             anyFilesController: accountController.anyFilesController,
