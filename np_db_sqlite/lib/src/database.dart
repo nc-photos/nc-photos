@@ -107,6 +107,7 @@ class SqliteDb extends _$SqliteDb {
 
       await _createIndexV2(m);
       await _createIndexV10(m);
+      await _createIndexV11(m);
     },
     onUpgrade: (m, from, to) async {
       _log.info("[onUpgrade] $from -> $to");
@@ -158,6 +159,7 @@ class SqliteDb extends _$SqliteDb {
             await _createIndexV10(m);
           }
           if (from < 11) {
+            await _createIndexV11(m);
             await m.addColumn(images, images.xmpVersion);
           }
         });
@@ -202,6 +204,15 @@ class SqliteDb extends _$SqliteDb {
       Index(
         "image_location_names_name_index",
         "CREATE INDEX image_location_names_name_index ON image_location_names(name);",
+      ),
+    );
+  }
+
+  Future<void> _createIndexV11(Migrator m) async {
+    await m.createIndex(
+      Index(
+        "image_location_ids_account_file_index",
+        "CREATE INDEX IF NOT EXISTS image_location_ids_account_file_index ON image_location_ids(account_file);",
       ),
     );
   }
