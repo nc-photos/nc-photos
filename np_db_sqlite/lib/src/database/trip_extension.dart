@@ -332,7 +332,7 @@ extension SqliteDbTripExtension on SqliteDb {
   }
 
   /// Return the files following [file] in one direction, until the gap between
-  /// two consecutive files is larger than 2 days
+  /// two consecutive files is larger than _tripGapDays days
   Future<List<FileWithLocationResult>> _expandTrip({
     required ByAccount account,
     required String countryCode,
@@ -355,6 +355,7 @@ extension SqliteDbTripExtension on SqliteDb {
         admin2GeonameId: admin2GeonameId,
         cursor: cursor,
         isForward: isForward,
+        limit: limit,
         includeRelativeRoots: includeRelativeRoots,
         excludeRelativeRoots: excludeRelativeRoots,
         mimes: mimes,
@@ -364,7 +365,7 @@ extension SqliteDbTripExtension on SqliteDb {
         final gap = isForward
             ? date.difference(prevDate)
             : prevDate.difference(date);
-        if (gap.inDays > 2) {
+        if (gap.inDays > _tripGapDays) {
           return results;
         }
         if (isForward ? date.isAfter(limit) : date.isBefore(limit)) {
@@ -387,6 +388,7 @@ extension SqliteDbTripExtension on SqliteDb {
     required int? admin2GeonameId,
     required FileDescriptor cursor,
     required bool isForward,
+    required Date limit,
     List<String>? includeRelativeRoots,
     List<String>? excludeRelativeRoots,
     List<String>? mimes,
@@ -405,6 +407,12 @@ extension SqliteDbTripExtension on SqliteDb {
     if (isForward) {
       query
         ..where(
+          accountFiles.bestDateTime.isBiggerOrEqualValue(cursorTime) &
+              accountFiles.bestDateTime.isSmallerThanValue(
+                limit.add(day: _tripGapDays + 1).toLocalDateTime(),
+              ),
+        )
+        ..where(
           accountFiles.bestDateTime.isBiggerThanValue(cursorTime) |
               (accountFiles.bestDateTime.equals(cursorTime) &
                   files.fileId.isBiggerThanValue(cursor.fileId)),
@@ -415,6 +423,12 @@ extension SqliteDbTripExtension on SqliteDb {
         ]);
     } else {
       query
+        ..where(
+          accountFiles.bestDateTime.isSmallerOrEqualValue(cursorTime) &
+              accountFiles.bestDateTime.isBiggerOrEqualValue(
+                limit.add(day: -_tripGapDays).toLocalDateTime(),
+              ),
+        )
         ..where(
           accountFiles.bestDateTime.isSmallerThanValue(cursorTime) |
               (accountFiles.bestDateTime.equals(cursorTime) &
@@ -493,3 +507,4 @@ extension SqliteDbTripExtension on SqliteDb {
 
 const _expandTripPageSize = 500;
 const _maxTripMonths = 2;
+const _tripGapDays = 2;
