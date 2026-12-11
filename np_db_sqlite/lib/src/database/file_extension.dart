@@ -1214,16 +1214,18 @@ extension SqliteDbFileExtension on SqliteDb {
 
       // select files having another dir parent under this account (i.e.,
       // moved files)
-      final moved = await diff.onlyInA.withPartition((sublist) async {
-        final query = selectOnly(dirFiles).join([
-          innerJoin(accountFiles, accountFiles.file.equalsExp(dirFiles.dir)),
-        ]);
-        query
-          ..addColumns([dirFiles.child])
-          ..where(accountFiles.account.equals(account.rowId))
-          ..where(dirFiles.child.isIn(sublist));
-        return query.map((r) => r.read(dirFiles.child)!).get();
-      }, _maxByFileIdsSize);
+      final moved = await diff.onlyInA
+          .withPartition((sublist) async {
+            final query =
+                selectOnly(dirFiles)
+                    .join([crossJoin(accountFiles, useColumns: false)])
+                  ..addColumns([dirFiles.child])
+                  ..where(accountFiles.file.equalsExp(dirFiles.dir))
+                  ..where(accountFiles.account.equals(account.rowId))
+                  ..where(dirFiles.child.isIn(sublist));
+            return query.map((r) => r.read(dirFiles.child)!).get();
+          }, _maxByFileIdsSize)
+          .then((e) => e.toSet());
 
       final removed = diff.onlyInA.where((e) => !moved.contains(e)).toList();
       if (removed.isNotEmpty) {
