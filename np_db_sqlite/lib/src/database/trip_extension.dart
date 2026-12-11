@@ -121,7 +121,7 @@ extension SqliteDbTripExtension on SqliteDb {
             excludeRelativeRoots: excludeRelativeRoots,
             mimes: mimes,
           )
-          ..where(yearColumn.isIn(years))
+          ..where(_bestDateTimeInLocalYears(years))
           ..where(imageLocations.countryCode.isNotNull())
           ..groupBy([yearColumn, imageLocations.countryCode]);
     final homeCcs = <int, ({String countryCode, int count})>{};
@@ -173,7 +173,7 @@ extension SqliteDbTripExtension on SqliteDb {
             excludeRelativeRoots: excludeRelativeRoots,
             mimes: mimes,
           )
-          ..where(yearColumn.isIn(homeCcs.keys))
+          ..where(_bestDateTimeInLocalYears(homeCcs.keys))
           ..where(
             imageLocations.countryCode.isIn(
               homeCcs.values.map((e) => e.countryCode).toSet(),
@@ -468,6 +468,26 @@ extension SqliteDbTripExtension on SqliteDb {
     } on RangeError catch (_) {
       return scanUntil;
     }
+  }
+
+  Expression<bool> _bestDateTimeInLocalYears(Iterable<int> years) {
+    final sorted = years.toSet().toList()..sort();
+    Expression<bool>? result;
+    var begin = sorted.first;
+    for (var i = 0; i < sorted.length; ++i) {
+      final end = sorted[i];
+      if (i + 1 < sorted.length && sorted[i + 1] == end + 1) {
+        continue;
+      }
+      final exp =
+          accountFiles.bestDateTime.isBiggerOrEqualValue(DateTime(begin)) &
+          accountFiles.bestDateTime.isSmallerThanValue(DateTime(end + 1));
+      result = result == null ? exp : (result | exp);
+      if (i + 1 < sorted.length) {
+        begin = sorted[i + 1];
+      }
+    }
+    return result!;
   }
 }
 
