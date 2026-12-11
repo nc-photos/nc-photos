@@ -116,16 +116,6 @@ class _Bloc extends Bloc<_Event, _State>
           }),
     );
     _subscriptions.add(
-      stream
-          .distinct(
-            (previous, next) =>
-                previous.anyFilesSummary == next.anyFilesSummary,
-          )
-          .listen((_) {
-            add(const _UpdateMemories());
-          }),
-    );
-    _subscriptions.add(
       prefController.memoriesRangeChange.listen((_) {
         add(const _UpdateMemories());
       }),
@@ -179,6 +169,9 @@ class _Bloc extends Bloc<_Event, _State>
         add(_SetDateBar(event));
       }),
     );
+    if (state.isEnableMemoryCollection) {
+      add(const _UpdateMemories());
+    }
   }
 
   @override
