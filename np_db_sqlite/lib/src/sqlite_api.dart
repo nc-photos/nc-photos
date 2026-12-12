@@ -356,21 +356,21 @@ class NpDbSqlite implements NpDb {
   }) async {
     return _db.use((db) async {
       final results = <({int fileId, String relativePath})>[];
-      var i = 0;
+      int? beforeFileId;
       while (true) {
         final sqlObjs = await db.queryFileIdPathsByMissingMetadata(
           account: ByAccount.db(account),
           isMissingMetadata: true,
           mimes: mimes,
           ownerId: ownerId,
+          beforeFileId: beforeFileId,
           limit: 10000,
-          offset: i,
         );
-        if (sqlObjs.isEmpty) {
+        results.addAll(sqlObjs);
+        if (sqlObjs.length < 10000) {
           break;
         }
-        results.addAll(sqlObjs);
-        i += 10000;
+        beforeFileId = sqlObjs.last.fileId;
       }
       return DbFileMissingMetadataResult(items: results);
     });
