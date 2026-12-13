@@ -1,11 +1,13 @@
-import 'dart:typed_data';
-
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:nc_photos/entity/exif.dart';
 import 'package:np_exiv2/np_exiv2.dart';
 import 'package:test/test.dart';
+import 'package:time_machine2/time_machine2.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   group("Exif", () {
     group("equals", () {
       test("deep equal", () {
@@ -205,6 +207,9 @@ void main() {
     });
 
     group("dateTimeOriginalWithOffset", () {
+      setUpAll(() async {
+        await TimeMachine.initialize({"rootBundle": rootBundle});
+      });
       test("no tz", () {
         final exif = Exif({"DateTimeOriginal": "2021:01:02 03:04:05"});
         expect(
