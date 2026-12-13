@@ -559,36 +559,24 @@ extension SqliteDbFileExtension on SqliteDb {
     return await query.map((r) => r.read(count)!).getSingle();
   }
 
+  /// Return files that do not yet have their metadata parsed
+  ///
+  /// Returned data are sorted by file id in descending order
   Future<List<({int fileId, String relativePath})>>
   queryFileIdPathsByMissingMetadata({
     required ByAccount account,
     bool? isMissingMetadata,
     List<String>? mimes,
     String? ownerId,
-    int? offset,
+    int? beforeFileId,
     int? limit,
   }) async {
     _log.info(
-      "[queryFileIdPathsByMissingMetadata] isMissingMetadata: $isMissingMetadata, mimes: $mimes, ownerId: $ownerId",
+      "[queryFileIdPathsByMissingMetadata] isMissingMetadata: $isMissingMetadata, mimes: $mimes, ownerId: $ownerId, beforeFileId: $beforeFileId",
     );
+    final sqlAccount = await accountOf(account);
     final query = selectOnly(files).join([
-      innerJoin(
-        accountFiles,
-        accountFiles.file.equalsExp(files.rowId),
-        useColumns: false,
-      ),
-      if (account.dbAccount != null) ...[
-        innerJoin(
-          accounts,
-          accounts.rowId.equalsExp(accountFiles.account),
-          useColumns: false,
-        ),
-        innerJoin(
-          servers,
-          servers.rowId.equalsExp(accounts.server),
-          useColumns: false,
-        ),
-      ],
+      crossJoin(accountFiles, useColumns: false),
       leftOuterJoin(
         images,
         images.accountFile.equalsExp(accountFiles.rowId),
@@ -600,20 +588,18 @@ extension SqliteDbFileExtension on SqliteDb {
         useColumns: false,
       ),
     ]);
-    query.addColumns([files.fileId, accountFiles.relativePath]);
-    if (account.sqlAccount != null) {
-      query.where(accountFiles.account.equals(account.sqlAccount!.rowId));
-    } else if (account.dbAccount != null) {
-      query
-        ..where(servers.address.equals(account.dbAccount!.serverAddress))
-        ..where(
-          accounts.userId.equals(
-            account.dbAccount!.userId.toCaseInsensitiveString(),
-          ),
-        );
+    query
+      ..addColumns([files.fileId, accountFiles.relativePath])
+      ..where(accountFiles.file.equalsExp(files.rowId))
+      ..where(accountFiles.account.equals(sqlAccount.rowId));
+    if (beforeFileId != null) {
+      query.where(files.fileId.isSmallerThanValue(beforeFileId));
     }
     if (mimes != null) {
-      query.where(files.contentType.isIn(mimes));
+      // prevent SQLite to pick the wrong index
+      query.where(
+        coalesce([files.contentType, const Constant("")]).isIn(mimes),
+      );
     }
     if (ownerId != null) {
       query.where(files.ownerId.equals(ownerId));
@@ -633,7 +619,7 @@ extension SqliteDbFileExtension on SqliteDb {
 
     query.orderBy([OrderingTerm.desc(files.fileId)]);
     if (limit != null) {
-      query.limit(limit, offset: offset);
+      query.limit(limit);
     }
     return await query
         .map(
@@ -1214,16 +1200,18 @@ extension SqliteDbFileExtension on SqliteDb {
 
       // select files having another dir parent under this account (i.e.,
       // moved files)
-      final moved = await diff.onlyInA.withPartition((sublist) async {
-        final query = selectOnly(dirFiles).join([
-          innerJoin(accountFiles, accountFiles.file.equalsExp(dirFiles.dir)),
-        ]);
-        query
-          ..addColumns([dirFiles.child])
-          ..where(accountFiles.account.equals(account.rowId))
-          ..where(dirFiles.child.isIn(sublist));
-        return query.map((r) => r.read(dirFiles.child)!).get();
-      }, _maxByFileIdsSize);
+      final moved = await diff.onlyInA
+          .withPartition((sublist) async {
+            final query =
+                selectOnly(dirFiles)
+                    .join([crossJoin(accountFiles, useColumns: false)])
+                  ..addColumns([dirFiles.child])
+                  ..where(accountFiles.file.equalsExp(dirFiles.dir))
+                  ..where(accountFiles.account.equals(account.rowId))
+                  ..where(dirFiles.child.isIn(sublist));
+            return query.map((r) => r.read(dirFiles.child)!).get();
+          }, _maxByFileIdsSize)
+          .then((e) => e.toSet());
 
       final removed = diff.onlyInA.where((e) => !moved.contains(e)).toList();
       if (removed.isNotEmpty) {

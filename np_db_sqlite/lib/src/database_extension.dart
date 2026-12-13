@@ -200,48 +200,65 @@ extension SqliteDbExtension on SqliteDb {
   Future<Map<int, AccountFileRowIds>> _accountFileRowIdsOf(
     ByAccount account,
     List<DbFileKey> keys,
-  ) {
-    return keys
-        .withPartition(
-          (sublist) {
-            final query = _queryFiles().let((q) {
-              q
-                ..setQueryMode(
-                  FilesQueryMode.expression,
-                  expressions: [
-                    files.fileId,
-                    accountFiles.relativePath,
-                    accountFiles.rowId,
-                    accountFiles.account,
-                    accountFiles.file,
-                  ],
-                )
-                ..setAccount(account);
-              return q.build();
-            });
-            final fileIds = sublist.map((k) => k.fileId).nonNulls;
-            final relativePaths = sublist.map((k) => k.relativePath).nonNulls;
-            query.where(
-              files.fileId.isIn(fileIds) |
-                  accountFiles.relativePath.isIn(relativePaths),
-            );
-            return query
-                .map(
-                  (r) => MapEntry(
-                    r.read(files.fileId)!,
-                    AccountFileRowIds(
-                      accountFileRowId: r.read(accountFiles.rowId)!,
-                      accountRowId: r.read(accountFiles.account)!,
-                      fileRowId: r.read(accountFiles.file)!,
-                    ),
+  ) async {
+    final sqlAccount = await accountOf(account);
+    final columns = [
+      files.fileId,
+      accountFiles.rowId,
+      accountFiles.account,
+      accountFiles.file,
+    ];
+
+    // separate by ids and by paths query to better utilize index
+    final byIds = await keys.map((k) => k.fileId).nonNulls.withPartition((
+      sublist,
+    ) {
+      final query =
+          selectOnly(files).join([crossJoin(accountFiles, useColumns: false)])
+            ..addColumns(columns)
+            ..where(accountFiles.file.equalsExp(files.rowId))
+            ..where(accountFiles.account.equals(sqlAccount.rowId))
+            ..where(files.fileId.isIn(sublist));
+      return query
+          .map(
+            (r) => MapEntry(
+              r.read(files.fileId)!,
+              AccountFileRowIds(
+                accountFileRowId: r.read(accountFiles.rowId)!,
+                accountRowId: r.read(accountFiles.account)!,
+                fileRowId: r.read(accountFiles.file)!,
+              ),
+            ),
+          )
+          .get();
+    }, _maxByFileIdsSize);
+    final byPaths = await keys
+        .map((k) => k.relativePath)
+        .nonNulls
+        .withPartition((sublist) async {
+          // intentionally not putting account in the where clause, because
+          // otherwise sqlite won't use the relative path index according to
+          // explain
+          final query =
+              selectOnly(accountFiles)
+                  .join([crossJoin(files, useColumns: false)])
+                ..addColumns(columns)
+                ..where(files.rowId.equalsExp(accountFiles.file))
+                ..where(accountFiles.relativePath.isIn(sublist));
+          return (await query.get())
+              .where((r) => r.read(accountFiles.account) == sqlAccount.rowId)
+              .map(
+                (r) => MapEntry(
+                  r.read(files.fileId)!,
+                  AccountFileRowIds(
+                    accountFileRowId: r.read(accountFiles.rowId)!,
+                    accountRowId: r.read(accountFiles.account)!,
+                    fileRowId: r.read(accountFiles.file)!,
                   ),
-                )
-                .get();
-          },
-          // /2 because each key becomes 2 conditions
-          _maxByFileIdsSize ~/ 2,
-        )
-        .then((e) => e.toMap());
+                ),
+              );
+        }, _maxByFileIdsSize);
+    return [...byIds, ...byPaths].toMap();
   }
 
   FilesQueryBuilder _queryFiles() => FilesQueryBuilder(this);

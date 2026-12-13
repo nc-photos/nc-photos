@@ -121,7 +121,7 @@ extension SqliteDbTripExtension on SqliteDb {
             excludeRelativeRoots: excludeRelativeRoots,
             mimes: mimes,
           )
-          ..where(yearColumn.isIn(years))
+          ..where(_bestDateTimeInLocalYears(years))
           ..where(imageLocations.countryCode.isNotNull())
           ..groupBy([yearColumn, imageLocations.countryCode]);
     final homeCcs = <int, ({String countryCode, int count})>{};
@@ -173,7 +173,7 @@ extension SqliteDbTripExtension on SqliteDb {
             excludeRelativeRoots: excludeRelativeRoots,
             mimes: mimes,
           )
-          ..where(yearColumn.isIn(homeCcs.keys))
+          ..where(_bestDateTimeInLocalYears(homeCcs.keys))
           ..where(
             imageLocations.countryCode.isIn(
               homeCcs.values.map((e) => e.countryCode).toSet(),
@@ -332,7 +332,7 @@ extension SqliteDbTripExtension on SqliteDb {
   }
 
   /// Return the files following [file] in one direction, until the gap between
-  /// two consecutive files is larger than 2 days
+  /// two consecutive files is larger than _tripGapDays days
   Future<List<FileWithLocationResult>> _expandTrip({
     required ByAccount account,
     required String countryCode,
@@ -355,6 +355,7 @@ extension SqliteDbTripExtension on SqliteDb {
         admin2GeonameId: admin2GeonameId,
         cursor: cursor,
         isForward: isForward,
+        limit: limit,
         includeRelativeRoots: includeRelativeRoots,
         excludeRelativeRoots: excludeRelativeRoots,
         mimes: mimes,
@@ -364,7 +365,7 @@ extension SqliteDbTripExtension on SqliteDb {
         final gap = isForward
             ? date.difference(prevDate)
             : prevDate.difference(date);
-        if (gap.inDays > 2) {
+        if (gap.inDays > _tripGapDays) {
           return results;
         }
         if (isForward ? date.isAfter(limit) : date.isBefore(limit)) {
@@ -387,6 +388,7 @@ extension SqliteDbTripExtension on SqliteDb {
     required int? admin2GeonameId,
     required FileDescriptor cursor,
     required bool isForward,
+    required Date limit,
     List<String>? includeRelativeRoots,
     List<String>? excludeRelativeRoots,
     List<String>? mimes,
@@ -405,6 +407,12 @@ extension SqliteDbTripExtension on SqliteDb {
     if (isForward) {
       query
         ..where(
+          accountFiles.bestDateTime.isBiggerOrEqualValue(cursorTime) &
+              accountFiles.bestDateTime.isSmallerThanValue(
+                limit.add(day: _tripGapDays + 1).toLocalDateTime(),
+              ),
+        )
+        ..where(
           accountFiles.bestDateTime.isBiggerThanValue(cursorTime) |
               (accountFiles.bestDateTime.equals(cursorTime) &
                   files.fileId.isBiggerThanValue(cursor.fileId)),
@@ -415,6 +423,12 @@ extension SqliteDbTripExtension on SqliteDb {
         ]);
     } else {
       query
+        ..where(
+          accountFiles.bestDateTime.isSmallerOrEqualValue(cursorTime) &
+              accountFiles.bestDateTime.isBiggerOrEqualValue(
+                limit.add(day: -_tripGapDays).toLocalDateTime(),
+              ),
+        )
         ..where(
           accountFiles.bestDateTime.isSmallerThanValue(cursorTime) |
               (accountFiles.bestDateTime.equals(cursorTime) &
@@ -469,7 +483,28 @@ extension SqliteDbTripExtension on SqliteDb {
       return scanUntil;
     }
   }
+
+  Expression<bool> _bestDateTimeInLocalYears(Iterable<int> years) {
+    final sorted = years.toSet().toList()..sort();
+    Expression<bool>? result;
+    var begin = sorted.first;
+    for (var i = 0; i < sorted.length; ++i) {
+      final end = sorted[i];
+      if (i + 1 < sorted.length && sorted[i + 1] == end + 1) {
+        continue;
+      }
+      final exp =
+          accountFiles.bestDateTime.isBiggerOrEqualValue(DateTime(begin)) &
+          accountFiles.bestDateTime.isSmallerThanValue(DateTime(end + 1));
+      result = result == null ? exp : (result | exp);
+      if (i + 1 < sorted.length) {
+        begin = sorted[i + 1];
+      }
+    }
+    return result!;
+  }
 }
 
 const _expandTripPageSize = 500;
 const _maxTripMonths = 2;
+const _tripGapDays = 2;
