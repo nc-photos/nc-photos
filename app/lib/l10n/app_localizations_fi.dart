@@ -1749,6 +1749,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Ei sallittu pääsyä. Kirjaudu sovellukseen uudelleen mikäli virhe toistuu';
 
   @override
+  String get errorOffline =>
+      'No internet connection. Some photos may be unavailable while offline.';
+
+  @override
   String get errorDisconnected =>
       'Yhdistäminen epäonnistui. Palvelin saattaa olla offline-tilassa tai mobiililaitettasi ei ole kytketty verkkoon';
 

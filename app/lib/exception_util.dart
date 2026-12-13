@@ -7,6 +7,7 @@ import 'package:nc_photos/entity/file_descriptor.dart';
 import 'package:nc_photos/exception.dart';
 import 'package:nc_photos/navigation_manager.dart';
 import 'package:nc_photos/widget/trusted_cert_manager/trusted_cert_manager.dart';
+import 'package:np_http/np_http.dart';
 
 class AppMessageException implements Exception {
   const AppMessageException(this.message);
@@ -18,6 +19,9 @@ class AppMessageException implements Exception {
 ///
 /// Typically used with SnackBar to show a proper error message
 String toUserString(Object? exception) {
+  if (isOfflineException(exception)) {
+    return L10n.global().errorOffline;
+  }
   if (exception is ApiException) {
     if (exception.response.statusCode == 401) {
       return L10n.global().errorUnauthenticated;
@@ -41,6 +45,9 @@ String toUserString(Object? exception) {
 (String text, SnackBarAction? action) exceptionToSnackBarData(
   Object? exception,
 ) {
+  if (isOfflineException(exception)) {
+    return (toUserString(exception), null);
+  }
   if (exception is ApiException) {
     if (exception.response.statusCode == 401) {
       return (L10n.global().errorUnauthenticated, null);

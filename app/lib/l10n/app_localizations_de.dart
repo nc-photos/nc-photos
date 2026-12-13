@@ -1766,6 +1766,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nicht authentifizierter Zugriff. Bitte melden Sie sich erneut an, wenn das Problem weiterhin besteht';
 
   @override
+  String get errorOffline =>
+      'Keine Internetverbindung. Einige Fotos sind offline möglicherweise nicht verfügbar.';
+
+  @override
   String get errorDisconnected =>
       'Verbindung konnte nicht hergestellt werden. Der Server ist möglicherweise offline oder Ihr Gerät ist möglicherweise nicht verbunden';
 

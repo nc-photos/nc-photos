@@ -1760,6 +1760,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No estás autentificado. Por favor inicia sesión otra vez si el problema continúa.';
 
   @override
+  String get errorOffline =>
+      'No internet connection. Some photos may be unavailable while offline.';
+
+  @override
   String get errorDisconnected =>
       'No se pudo conectar. El servidor no está en línea o tu dispositivo está desconectado.';
 

@@ -12,6 +12,12 @@ import 'http_stub.dart'
 
 String getAppUserAgent() => _userAgent;
 
+/// Whether [exception] specifically reports that the device is offline.
+///
+/// Cronet uses -106 for net::ERR_INTERNET_DISCONNECTED.
+bool isOfflineException(Object? exception) =>
+    exception is NetworkException && exception.cronetInternalErrorCode == -106;
+
 Future<void> initHttp({required String appVersion}) async {
   _userAgent = "nc-photos $appVersion";
   if (getRawPlatform() == NpPlatform.android) {

@@ -1755,6 +1755,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nieautoryzowany dostęp. Jeśli problem będzie się powstarzał zaloguj się ponownie';
 
   @override
+  String get errorOffline =>
+      'No internet connection. Some photos may be unavailable while offline.';
+
+  @override
   String get errorDisconnected =>
       'Nie można się połączyć. Serwer może być offline lub Twoje urządzenie może być odłączone.';
 

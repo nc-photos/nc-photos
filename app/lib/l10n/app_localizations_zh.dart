@@ -1676,6 +1676,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorUnauthenticated => '未授权的存取，若问题持续请重新登录';
 
   @override
+  String get errorOffline =>
+      'No internet connection. Some photos may be unavailable while offline.';
+
+  @override
   String get errorDisconnected => '无法建立连接，服务器可能正在维护或你的装置已离线';
 
   @override

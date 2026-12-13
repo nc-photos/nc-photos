@@ -355,6 +355,7 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorUnauthenticated",
+    "errorOffline",
     "errorDisconnected",
     "errorLocked",
     "errorInvalidBaseUrl",
@@ -457,6 +458,7 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
+    "errorOffline",
     "errorServerNoCert"
   ],
 
@@ -813,6 +815,7 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
+    "errorOffline",
     "errorServerNoCert"
   ],
 
@@ -908,6 +911,7 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
+    "errorOffline",
     "errorServerNoCert"
   ],
 
@@ -1053,6 +1057,7 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
+    "errorOffline",
     "errorServerNoCert"
   ],
 
@@ -1148,6 +1153,7 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
+    "errorOffline",
     "errorServerNoCert"
   ],
 
@@ -1298,7 +1304,12 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
+    "errorOffline",
     "errorServerNoCert"
+  ],
+
+  "ja": [
+    "errorOffline"
   ],
 
   "nl": [
@@ -1769,6 +1780,7 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorUnauthenticated",
+    "errorOffline",
     "errorDisconnected",
     "errorLocked",
     "errorInvalidBaseUrl",
@@ -1925,6 +1937,7 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
+    "errorOffline",
     "errorServerNoCert"
   ],
 
@@ -2088,6 +2101,7 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
+    "errorOffline",
     "errorServerNoCert"
   ],
 
@@ -2233,6 +2247,7 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
+    "errorOffline",
     "errorServerNoCert"
   ],
 
@@ -2328,6 +2343,7 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
+    "errorOffline",
     "errorServerNoCert"
   ],
 
@@ -2356,7 +2372,8 @@
     "swipeSelectGuide",
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
-    "placeSortOptionName"
+    "placeSortOptionName",
+    "errorOffline"
   ],
 
   "uk": [
@@ -2384,7 +2401,8 @@
     "swipeSelectGuide",
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
-    "placeSortOptionName"
+    "placeSortOptionName",
+    "errorOffline"
   ],
 
   "zh": [
@@ -2560,6 +2578,7 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
+    "errorOffline",
     "errorServerNoCert"
   ],
 
@@ -2736,6 +2755,7 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
+    "errorOffline",
     "errorServerNoCert"
   ]
 }

@@ -3101,6 +3101,12 @@ abstract class AppLocalizations {
   /// **'Unauthenticated access. Please sign-in again if the problem continues'**
   String get errorUnauthenticated;
 
+  /// Error message when the device has no internet connection; cached photos remain available
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Some photos may be unavailable while offline.'**
+  String get errorOffline;
+
   /// Error message when the app can't connect to the server
   ///
   /// In en, this message translates to:
