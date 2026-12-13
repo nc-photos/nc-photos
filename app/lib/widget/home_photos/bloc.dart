@@ -709,16 +709,13 @@ class _Bloc extends Bloc<_Event, _State>
       excludeRelativeRoots: [remote_storage_util.remoteStorageDirRelativePath],
       mimes: file_util.supportedFormatMimes,
     );
-    final tripMemories = dbMemories.tripMemories
-        .where((e) => e.files.length >= _minMemoryFileCount)
-        .toList();
     // exclude trip photos from year memories
-    final tripFileIds = tripMemories
+    final tripFileIds = dbMemories.tripMemories
         .expand((e) => e.files.map((f) => f.fileId))
         .toSet();
 
     final items = [
-      for (final t in tripMemories)
+      for (final t in dbMemories.tripMemories)
         _MemoryItem(
           collection: Collection(
             name: _getTripLocationName(t),
@@ -998,9 +995,6 @@ class _Bloc extends Bloc<_Event, _State>
     final remaining = files
         .where((f) => !excludeFileIds.contains(f.fileId))
         .toList();
-    if (remaining.length < _minMemoryFileCount) {
-      return null;
-    }
     final center = localToday
         .copyWith(year: year)
         .toLocalDateTime()
@@ -1173,5 +1167,3 @@ _ItemMeasurement _measureItem(double viewWidth, double maxItemWidth) {
   final size = viewWidth / itemPerRow;
   return _ItemMeasurement(itemPerRow: itemPerRow, itemSize: size);
 }
-
-const _minMemoryFileCount = 6;
