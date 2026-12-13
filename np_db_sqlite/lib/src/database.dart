@@ -39,7 +39,7 @@ class SqliteDb extends _$SqliteDb {
   static late final SqliteDb inst;
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -163,6 +163,11 @@ class SqliteDb extends _$SqliteDb {
           }
           if (from < 12) {
             await _createIndexV12(m);
+          }
+          if (from < 13) {
+            // Existing directory ETags do not prove that descendants were
+            // indexed. Leave completion ETags null to recover those trees.
+            await m.addColumn(accountFiles, accountFiles.completedScanEtag);
           }
         });
       } catch (e, stackTrace) {

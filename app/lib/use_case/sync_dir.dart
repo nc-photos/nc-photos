@@ -16,11 +16,14 @@ part 'sync_dir.g.dart';
 
 @npLog
 class SyncDir {
-  SyncDir(this._c) : assert(require(_c));
+  SyncDir(this._c, {FileWebdavDataSource? remoteSrc})
+    : _remoteSrc = remoteSrc ?? const FileWebdavDataSource(),
+      assert(require(_c));
 
   static bool require(DiContainer c) =>
       DiContainer.has(c, DiType.fileRepoRemote) &&
-      DiContainer.has(c, DiType.touchManager);
+      DiContainer.has(c, DiType.touchManager) &&
+      DiContainer.has(c, DiType.npDb);
 
   /// Sync local SQLite DB with remote content
   ///
@@ -31,21 +34,22 @@ class SyncDir {
     bool isRecursive = true,
     ValueChanged<Progress>? onProgressUpdate,
   }) async {
-    final dirCache = await _queryAllDirEtags(account, dirPath);
+    final dirCache = await _queryCompletedDirEtags(account, dirPath);
     final remoteRoot = await LsSingleFile(_c.withRemoteFileRepo())(
       account,
       dirPath,
     );
-    return await _syncDir(
+    final result = await _syncDir(
       account,
       remoteRoot,
       dirCache,
       isRecursive: isRecursive,
       onProgressUpdate: onProgressUpdate,
     );
+    return result.hasChanges;
   }
 
-  Future<bool> _syncDir(
+  Future<({bool hasChanges, bool isComplete})> _syncDir(
     Account account,
     File remoteDir,
     Map<int, String> dirCache, {
@@ -55,11 +59,21 @@ class SyncDir {
     final status = await _checkContentUpdated(account, remoteDir, dirCache);
     if (!status.isUpdated) {
       _log.finer("[_syncDir] Dir unchanged: ${remoteDir.path}");
-      return false;
+      return (hasChanges: false, isComplete: true);
     }
     _log.info("[_syncDir] Dir changed: ${remoteDir.path}");
 
-    final dataSrc = FileCachedDataSource(_c, shouldCheckCache: true);
+    // Persist this before network access. An interruption must leave the
+    // directory and its ancestors retryable, even if their ETags stay equal.
+    await _c.npDb.invalidateDirScan(
+      account: account.toDb(),
+      relativePath: remoteDir.strippedPathWithEmpty,
+    );
+    final dataSrc = FileCachedDataSource(
+      _c,
+      shouldCheckCache: true,
+      remoteSrc: _remoteSrc,
+    );
     final syncState = await dataSrc.beginSync(
       account,
       remoteDir,
@@ -68,7 +82,7 @@ class SyncDir {
     final children = syncState.files;
     if (!isRecursive) {
       await dataSrc.concludeSync(syncState);
-      return true;
+      return (hasChanges: true, isComplete: false);
     }
     final subDirs = children
         .where(
@@ -81,12 +95,13 @@ class SyncDir {
         )
         .toList();
     final progress = IntProgress(subDirs.length);
+    var isComplete = true;
     for (final d in subDirs) {
       onProgressUpdate?.call(
         Progress(progress.progress, d.strippedPathWithEmpty),
       );
       try {
-        await _syncDir(
+        final result = await _syncDir(
           account,
           d,
           dirCache,
@@ -96,7 +111,9 @@ class SyncDir {
             onProgressUpdate?.call(Progress(merged, value.text));
           },
         );
+        isComplete &= result.isComplete;
       } catch (e, stackTrace) {
+        isComplete = false;
         _log.severe(
           "[_syncDir] Failed while _syncDir: ${logFilename(d.path)}",
           e,
@@ -106,7 +123,21 @@ class SyncDir {
       progress.next();
     }
     await dataSrc.concludeSync(syncState);
-    return true;
+    if (isComplete && syncState.shouldCache) {
+      // Use the ETag returned with the listing, rather than an older ETag
+      // supplied by the parent's listing or the initial depth-zero request.
+      final etag = children.firstWhere(remoteDir.compareServerIdentity).etag;
+      if (etag != null) {
+        await _c.npDb.completeDirScan(
+          account: account.toDb(),
+          fileId: remoteDir.fileId!,
+          etag: etag,
+        );
+      }
+    }
+    // 403/404 are deliberately handled by beginSync. They do not prevent
+    // completion of an accessible parent; transient errors above do.
+    return (hasChanges: true, isComplete: isComplete);
   }
 
   Future<({bool isUpdated, String? touchResult})> _checkContentUpdated(
@@ -118,7 +149,8 @@ class SyncDir {
     try {
       touchResult = await _c.touchManager.checkTouchEtag(account, remoteDir);
       if (touchResult == null &&
-          dirCache[remoteDir.fileId!] == remoteDir.etag!) {
+          remoteDir.etag != null &&
+          dirCache[remoteDir.fileId!] == remoteDir.etag) {
         return const (isUpdated: false, touchResult: null);
       }
     } catch (e, stackTrace) {
@@ -127,16 +159,17 @@ class SyncDir {
     return (isUpdated: true, touchResult: touchResult);
   }
 
-  Future<Map<int, String>> _queryAllDirEtags(
+  Future<Map<int, String>> _queryCompletedDirEtags(
     Account account,
     String dirPath,
   ) async {
     final dir = File(path: dirPath);
-    return _c.npDb.getDirFileIdToEtagByLikeRelativePath(
+    return _c.npDb.getCompletedDirScanEtags(
       account: account.toDb(),
       relativePath: dir.strippedPathWithEmpty,
     );
   }
 
   final DiContainer _c;
+  final FileWebdavDataSource _remoteSrc;
 }
