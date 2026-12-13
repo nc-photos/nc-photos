@@ -1718,5 +1718,6 @@
 	"placeSortOptionPhotoCount": "写真の多い順",
 	"placeSortOptionName": "名前順",
 	"imageEditTransformStraighten": "傾き補正",
-	"settingsEnableAnimationTitle": "アニメーション"
+	"settingsEnableAnimationTitle": "アニメーション",
+	"errorOffline": "インターネットに接続されていません。一部の機能が動作しない可能性があります。"
 }

@@ -1681,8 +1681,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get errorUnauthenticated => '認証されていないアクセスです。問題が解決しない場合は、再度サインインしてください';
 
   @override
-  String get errorOffline =>
-      'No internet connection. Some photos may be unavailable while offline.';
+  String get errorOffline => 'インターネットに接続されていません。一部の機能が動作しない可能性があります。';
 
   @override
   String get errorDisconnected => '接続できません。サーバーがオフラインか、デバイスが切断されている可能性があります';

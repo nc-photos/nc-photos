@@ -1308,10 +1308,6 @@
     "errorServerNoCert"
   ],
 
-  "ja": [
-    "errorOffline"
-  ],
-
   "nl": [
     "deleteSelectedProcessingNotification",
     "deleteSelectedFailureNotification",
