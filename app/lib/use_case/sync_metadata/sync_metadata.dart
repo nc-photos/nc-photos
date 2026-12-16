@@ -105,7 +105,7 @@ class SyncMetadata {
       progressLogger: progressLogger,
     );
     await op.init();
-    final fileIds = <int>[];
+    final fileIds = <int>{};
     final relativePaths = <String>[];
     for (final f in files.items) {
       fileIds.add(f.fileId);

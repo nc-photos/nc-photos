@@ -22,7 +22,7 @@ class _SyncByServer {
   }
 
   Stream<File> syncFiles({
-    required List<int> fileIds,
+    required Set<int> fileIds,
     required List<String> relativePaths,
   }) async* {
     final dirs = relativePaths.map(dirname).toSet();
@@ -35,7 +35,7 @@ class _SyncByServer {
   }
 
   Stream<File> _syncDir({
-    required List<int> fileIds,
+    required Set<int> fileIds,
     required File dir,
   }) async* {
     try {
