@@ -81,6 +81,9 @@ class _SelectableItemListState<T extends SelectableItemMetadata>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.items.isEmpty) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
     if (widget.onMaxExtentChange != null) {
       return MeasurableItemList(
         key: _listKey,
