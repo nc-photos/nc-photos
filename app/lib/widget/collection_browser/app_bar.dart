@@ -230,17 +230,17 @@ class _CoverViewState extends State<_CoverView> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return _BlocBuilder(
-      buildWhen: (previous, current) =>
-          previous.cover != current.cover ||
-          previous.collection != current.collection,
-      builder: (context, state) {
-        if (state.cover?.url != null) {
-          return SizedBox(
-            height: MediaQuery.sizeOf(context).height / 1.5,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height / 1.5,
+      child: _BlocBuilder(
+        buildWhen: (previous, current) =>
+            previous.cover != current.cover ||
+            previous.collection != current.collection,
+        builder: (context, state) {
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (state.cover?.url != null)
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final currController = _controllers[_activeIndex];
@@ -270,40 +270,39 @@ class _CoverViewState extends State<_CoverView> with TickerProviderStateMixin {
                       ],
                     );
                   },
-                ),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.transparent, Colors.black45],
-                      begin: Alignment(0, -.5),
-                      end: Alignment.bottomCenter,
-                    ),
+                )
+              else
+                ColoredBox(color: Theme.of(context).colorScheme.primaryContainer),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.transparent, Colors.black45],
+                    begin: Alignment(0, -.5),
+                    end: Alignment.bottomCenter,
                   ),
                 ),
-                Positioned(
-                  bottom: 16,
-                  left: 16,
-                  right: 16,
-                  child: Text(
-                    state.collection.name,
-                    style: Theme.of(context).textStyleColored(
-                      (textTheme) => textTheme.displayLarge?.copyWith(
-                        fontWeight: FontWeight.w300,
-                        letterSpacing: -2,
-                        height: .92,
-                      ),
-                      (colorScheme) => colorScheme.onDarkSurface,
+              ),
+              Positioned(
+                bottom: 16,
+                left: 16,
+                right: 16,
+                child: Text(
+                  state.collection.name,
+                  style: Theme.of(context).textStyleColored(
+                    (textTheme) => textTheme.displayLarge?.copyWith(
+                      fontWeight: FontWeight.w300,
+                      letterSpacing: -2,
+                      height: .92,
                     ),
-                    textAlign: TextAlign.center,
+                    (colorScheme) => colorScheme.onDarkSurface,
                   ),
+                  textAlign: TextAlign.center,
                 ),
-              ],
-            ),
+              ),
+            ],
           );
-        } else {
-          return const SizedBox.shrink();
-        }
-      },
+        },
+      ),
     );
   }
 
