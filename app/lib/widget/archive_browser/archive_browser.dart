@@ -18,7 +18,11 @@ import 'package:nc_photos/exception_event.dart';
 import 'package:nc_photos/flutter_util.dart' as flutter_util;
 import 'package:nc_photos/k.dart' as k;
 import 'package:nc_photos/snack_bar_manager.dart';
+import 'package:nc_photos/theme/dimension.dart';
 import 'package:nc_photos/widget/collection_viewer/collection_viewer.dart';
+import 'package:nc_photos/widget/date_navigation/date_nav_index.dart';
+import 'package:nc_photos/widget/date_navigation/date_nav_scrollbar.dart';
+import 'package:nc_photos/widget/date_navigation/date_nav_visibility.dart';
 import 'package:nc_photos/widget/empty_list_indicator.dart';
 import 'package:nc_photos/widget/finger_listener.dart';
 import 'package:nc_photos/widget/network_thumbnail.dart';
@@ -30,6 +34,7 @@ import 'package:nc_photos/widget/selection_app_bar.dart';
 import 'package:nc_photos/widget/sliver_visualized_scale.dart';
 import 'package:np_async/np_async.dart';
 import 'package:np_common/or_null.dart';
+import 'package:np_datetime/np_datetime.dart';
 import 'package:np_log/np_log.dart';
 import 'package:np_ui/np_ui.dart';
 import 'package:to_string/to_string.dart';
@@ -130,49 +135,86 @@ class _WrappedArchiveBrowserState extends State<_WrappedArchiveBrowser>
             onScaleEnd: (_) {
               _bloc.add(const _EndScaling());
             },
-            child: CustomScrollView(
-              physics: _finger >= 2
-                  ? const NeverScrollableScrollPhysics()
-                  : null,
-              slivers: [
-                _BlocSelector<bool>(
-                  selector: (state) => state.selectedItems.isEmpty,
-                  builder: (context, isEmpty) =>
-                      isEmpty ? const _AppBar() : const _SelectionAppBar(),
-                ),
-                SliverToBoxAdapter(
-                  child: _BlocSelector<bool>(
-                    selector: (state) => state.isLoading,
-                    builder: (context, isLoading) => isLoading
-                        ? const LinearProgressIndicator()
-                        : const SizedBox(height: 4),
-                  ),
-                ),
-                _BlocBuilder(
-                  buildWhen: (previous, current) =>
-                      previous.transformedItems.isEmpty !=
-                          current.transformedItems.isEmpty ||
-                      previous.isLoading != current.isLoading,
-                  builder: (context, state) =>
-                      state.transformedItems.isEmpty && !state.isLoading
-                      ? SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: EmptyListIndicator(
-                            icon: Icons.archive_outlined,
-                            text: L10n.global().listEmptyText,
-                          ),
-                        )
-                      : _BlocSelector<double?>(
-                          selector: (state) => state.scale,
-                          builder: (context, scale) => SliverTransitionedScale(
-                            scale: scale,
-                            baseSliver: const _ContentList(),
-                            overlaySliver: const _ScalingList(),
+            child: _BlocBuilder(
+              buildWhen: (previous, current) =>
+                  previous.transformedItems != current.transformedItems ||
+                  previous.zoom != current.zoom,
+              builder: (context, state) => LayoutBuilder(
+                builder: (context, constraints) {
+                  final navIndex = _buildDateNavIndex(
+                    state,
+                    constraints.maxWidth,
+                    constraints.maxHeight,
+                  );
+                  final preContentExtent =
+                      MediaQuery.paddingOf(context).top + kToolbarHeight;
+                  return DateNavScrollbar(
+                    controller: _scrollController,
+                    index: navIndex,
+                    visible: navIndex != null,
+                    preContentExtent: preContentExtent,
+                    topOffset: preContentExtent,
+                    bottomOffset: MediaQuery.paddingOf(context).bottom,
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.secondaryContainer,
+                    foregroundColor: Theme.of(
+                      context,
+                    ).colorScheme.onSecondaryContainer,
+                    heightScrollThumb: AppDimension.of(
+                      context,
+                    ).timelineDraggableThumbSize,
+                    child: CustomScrollView(
+                      controller: _scrollController,
+                      physics: _finger >= 2
+                          ? const NeverScrollableScrollPhysics()
+                          : null,
+                      slivers: [
+                        _BlocSelector<bool>(
+                          selector: (state) => state.selectedItems.isEmpty,
+                          builder: (context, isEmpty) =>
+                              isEmpty
+                              ? const _AppBar()
+                              : const _SelectionAppBar(),
+                        ),
+                        SliverToBoxAdapter(
+                          child: _BlocSelector<bool>(
+                            selector: (state) => state.isLoading,
+                            builder: (context, isLoading) => isLoading
+                                ? const LinearProgressIndicator()
+                                : const SizedBox(height: 4),
                           ),
                         ),
-                ),
-                const SliverSafeBottom(),
-              ],
+                        _BlocBuilder(
+                          buildWhen: (previous, current) =>
+                              previous.transformedItems.isEmpty !=
+                                  current.transformedItems.isEmpty ||
+                              previous.isLoading != current.isLoading,
+                          builder: (context, state) =>
+                              state.transformedItems.isEmpty && !state.isLoading
+                              ? SliverFillRemaining(
+                                  hasScrollBody: false,
+                                  child: EmptyListIndicator(
+                                    icon: Icons.archive_outlined,
+                                    text: L10n.global().listEmptyText,
+                                  ),
+                                )
+                              : _BlocSelector<double?>(
+                                  selector: (state) => state.scale,
+                                  builder: (context, scale) =>
+                                      SliverTransitionedScale(
+                                        scale: scale,
+                                        baseSliver: const _ContentList(),
+                                        overlaySliver: const _ScalingList(),
+                                      ),
+                                ),
+                        ),
+                        const SliverSafeBottom(),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -180,7 +222,56 @@ class _WrappedArchiveBrowserState extends State<_WrappedArchiveBrowser>
     );
   }
 
+  /// Build the layout index of the flat grid, or null when there is nothing
+  /// to navigate yet
+  DateNavIndex? _buildDateNavIndex(
+    _State state,
+    double viewWidth,
+    double viewHeight,
+  ) {
+    if (state.transformedItems.isEmpty) {
+      return null;
+    }
+    final geometry = DateNavGeometry.flat(
+      viewWidth: viewWidth,
+      maxCrossAxisExtent: photo_list_util
+          .getThumbSize(state.zoom)
+          .toDouble(),
+      dateHeight: 0,
+    );
+    final items = <DateNavFlatItem>[
+      for (final e in state.transformedItems)
+        if (e is _FileItem)
+          DateNavFlatItem(
+            date: e.file.fdDateTime.toLocal().toDate(),
+            height: geometry.itemSize,
+          ),
+    ];
+    if (items.isEmpty) {
+      return null;
+    }
+    final index = DateNavIndex.buildFlat(
+      items: items,
+      hasDateRows: false,
+      geometry: geometry,
+    );
+    if (index.isEmpty) {
+      return null;
+    }
+    return dateNavVisible(
+          isDateSort: true,
+          isEditing: false,
+          hasData: true,
+          contentLogicalHeight: index.totalHeight,
+          viewLogicalHeight: viewHeight,
+        )
+        ? index
+        : null;
+  }
+
   late final _bloc = context.bloc;
+
+  final _scrollController = ScrollController();
 
   var _finger = 0;
 }

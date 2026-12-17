@@ -243,20 +243,6 @@ extension _$_BlocNpLog on _Bloc {
   static final log = Logger("widget.home_photos.home_photos._Bloc");
 }
 
-extension _$_LayoutSummarizerNpLog on _LayoutSummarizer {
-  // ignore: unused_element
-  Logger get _log => log;
-
-  static final log = Logger("widget.home_photos.home_photos._LayoutSummarizer");
-}
-
-extension _$_MinimapViewNpLog on _MinimapView {
-  // ignore: unused_element
-  Logger get _log => log;
-
-  static final log = Logger("widget.home_photos.home_photos._MinimapView");
-}
-
 extension _$_ContentListBodyNpLog on _ContentListBody {
   // ignore: unused_element
   Logger get _log => log;

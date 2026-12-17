@@ -918,21 +918,47 @@ class _Bloc extends Bloc<_Event, _State>
     if (state.itemSize == null || state.itemPerRow == null) {
       return;
     }
-    final summarizer = _LayoutSummarizer();
-    final result = summarizer.summarize(
-      transformedItems: state.transformedItems,
-      isSectionGroupedByMonth: prefController.homePhotosZoomLevelValue < 0,
-      itemSize: state.itemSize!,
-      itemPerRow: state.itemPerRow!,
-      dateHeight: dateHeight,
+    final index = DateNavIndex.build(
+      sections: state.transformedItems
+          .map(
+            (e) => (
+              date: (e.first as _SectionHeaderItem).date,
+              itemCount: e.length - 1,
+            ),
+          )
+          .toList(),
+      geometry: DateNavGeometry(
+        itemSize: state.itemSize!,
+        itemPerRow: state.itemPerRow!,
+        dateHeight: dateHeight,
+      ),
     );
-    var newState = state.copyWith(sectionLayouts: result.sectionLayouts);
+    _dateNavIndex = index;
+    final sectionLayouts = index.sections
+        .map(
+          (e) => _SectionLayout(
+            date: e.date,
+            itemCount: e.itemCount,
+            logicalY: e.logicalY,
+            rowCount: e.rowCount,
+            logicalHeight: e.logicalHeight,
+          ),
+        )
+        .toList();
+    final minimapItems = index.months
+        .map(
+          (e) => _MinimapItem(
+            date: Date(e.year, e.month),
+            logicalY: e.logicalY,
+            logicalHeight: e.logicalHeight,
+          ),
+        )
+        .toList();
+    var newState = state.copyWith(sectionLayouts: sectionLayouts);
     if (state.viewHeight != null && state.viewOverlayPadding != null) {
       // valid content height, this is also the minimap height
       final contentHeight = state.viewHeight! - state.viewOverlayPadding!;
-      var totalHeight =
-          result.minimapItems.map((e) => e.logicalHeight).sum +
-          bottomAppBarHeight;
+      var totalHeight = index.totalHeight + bottomAppBarHeight;
       if (state.isEnableMemoryCollection &&
           state.memoryCollections.isNotEmpty) {
         totalHeight += _MemoryCollectionItemView.height;
@@ -943,14 +969,14 @@ class _Bloc extends Bloc<_Event, _State>
         "[_updateLayoutSummary] content height: $contentHeight, logical height: $totalHeight",
       );
       newState = newState.copyWith(
-        minimapItems: result.minimapItems,
+        minimapItems: minimapItems,
         minimapYRatio: ratio,
       );
     }
     emit(newState);
     _visibleDatesFinder.setSectionLayouts(
       transformedItems: state.transformedItems,
-      sectionLayouts: result.sectionLayouts,
+      sectionLayouts: sectionLayouts,
     );
   }
 
@@ -1058,6 +1084,10 @@ class _Bloc extends Bloc<_Event, _State>
     obstructedViewTop: obstructedViewTop,
   );
   double _scrollOffset = 0;
+
+  /// Layout index of the current content, fed to the date navigation UI
+  DateNavIndex? _dateNavIndex;
+  DateNavIndex? get dateNavIndex => _dateNavIndex;
 }
 
 _ItemTransformerResult _buildItem(_ItemTransformerArgument arg) {

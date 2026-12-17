@@ -1,5 +1,41 @@
 part of 'home_photos.dart';
 
+/// Layout of one date section of the timeline, as computed by
+/// [DateNavIndex.build] and converted on the state boundary
+@toString
+class _SectionLayout {
+  const _SectionLayout({
+    required this.date,
+    required this.logicalY,
+    required this.logicalHeight,
+    required this.itemCount,
+    required this.rowCount,
+  });
+
+  @override
+  String toString() => _$toString();
+
+  final Date date;
+  final double logicalY;
+  final double logicalHeight;
+  final int itemCount;
+  final int rowCount;
+}
+
+/// One month of the minimap, as computed by [DateNavIndex.build] and
+/// converted on the state boundary
+class _MinimapItem {
+  const _MinimapItem({
+    required this.date,
+    required this.logicalY,
+    required this.logicalHeight,
+  });
+
+  final Date date;
+  final double logicalY;
+  final double logicalHeight;
+}
+
 @genCopyWith
 @toString
 class _State {

@@ -2752,6 +2752,11 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorOffline",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ]
 }

@@ -52,6 +52,9 @@ import 'package:nc_photos/widget/app_bar_circular_progress_indicator.dart';
 import 'package:nc_photos/widget/app_intermediate_circular_progress_indicator.dart';
 import 'package:nc_photos/widget/collection_picker/collection_picker.dart';
 import 'package:nc_photos/widget/collection_viewer/collection_viewer.dart';
+import 'package:nc_photos/widget/date_navigation/date_nav_index.dart';
+import 'package:nc_photos/widget/date_navigation/date_nav_scrollbar.dart';
+import 'package:nc_photos/widget/date_navigation/date_nav_visibility.dart';
 import 'package:nc_photos/widget/draggable_item_list.dart';
 import 'package:nc_photos/widget/export_collection_dialog/export_collection_dialog.dart';
 import 'package:nc_photos/widget/finger_listener.dart';
@@ -460,47 +463,92 @@ class _ThemedBodyState extends State<_ThemedBody>
                       onScaleEnd: (_) {
                         _bloc.add(const _EndScaling());
                       },
-                      child: CustomScrollView(
-                        controller: _scrollController,
-                        physics: _finger >= 2
-                            ? const NeverScrollableScrollPhysics()
-                            : null,
-                        slivers: [
-                          const SliverToBoxAdapter(child: _CoverView()),
-                          SliverToBoxAdapter(
-                            child: _BlocBuilder(
-                              buildWhen: (previous, current) =>
-                                  previous.isLoading != current.isLoading,
-                              builder: (context, state) => state.isLoading
-                                  ? const LinearProgressIndicator()
-                                  : const SizedBox(height: 4),
-                            ),
-                          ),
-                          _BlocBuilder(
-                            buildWhen: (previous, current) =>
-                                previous.isEditMode != current.isEditMode ||
-                                previous.scale != current.scale,
-                            builder: (context, state) {
-                              if (!state.isEditMode) {
-                                return SliverTransitionedScale(
-                                  scale: state.scale,
-                                  baseSliver: const _ContentList(),
-                                  overlaySliver: const _ScalingList(),
-                                );
-                              } else {
-                                if (context.bloc
-                                    .isCollectionCapabilityPermitted(
-                                      CollectionCapability.manualSort,
-                                    )) {
-                                  return const _EditContentList();
-                                } else {
-                                  return const _UnmodifiableEditContentList();
-                                }
-                              }
-                            },
-                          ),
-                          const SliverSafeBottom(),
-                        ],
+                      child: _BlocBuilder(
+                        buildWhen: (previous, current) =>
+                            previous.transformedItems !=
+                                current.transformedItems ||
+                            previous.zoom != current.zoom ||
+                            previous.cover != current.cover ||
+                            previous.isEditMode != current.isEditMode ||
+                            previous.collection != current.collection,
+                        builder: (context, state) => LayoutBuilder(
+                          builder: (context, constraints) {
+                            final nav = _buildDateNav(
+                              context,
+                              state,
+                              constraints.maxWidth,
+                              constraints.maxHeight,
+                            );
+                            return DateNavScrollbar(
+                              controller: _scrollController,
+                              index: nav.index,
+                              visible: nav.visible,
+                              preContentExtent: nav.preContentExtent,
+                              topOffset:
+                                  MediaQuery.paddingOf(context).top +
+                                  kToolbarHeight,
+                              bottomOffset: MediaQuery.paddingOf(
+                                context,
+                              ).bottom,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.secondaryContainer,
+                              foregroundColor: Theme.of(
+                                context,
+                              ).colorScheme.onSecondaryContainer,
+                              heightScrollThumb: AppDimension.of(
+                                context,
+                              ).timelineDraggableThumbSize,
+                              child: CustomScrollView(
+                                controller: _scrollController,
+                                physics: _finger >= 2
+                                    ? const NeverScrollableScrollPhysics()
+                                    : null,
+                                slivers: [
+                                  SliverToBoxAdapter(
+                                    child: const _CoverView(),
+                                  ),
+                                  SliverToBoxAdapter(
+                                    child: _BlocBuilder(
+                                      buildWhen: (previous, current) =>
+                                          previous.isLoading !=
+                                          current.isLoading,
+                                      builder: (context, state) =>
+                                          state.isLoading
+                                          ? const LinearProgressIndicator()
+                                          : const SizedBox(height: 4),
+                                    ),
+                                  ),
+                                  _BlocBuilder(
+                                    buildWhen: (previous, current) =>
+                                        previous.isEditMode !=
+                                            current.isEditMode ||
+                                        previous.scale != current.scale,
+                                    builder: (context, state) {
+                                      if (!state.isEditMode) {
+                                        return SliverTransitionedScale(
+                                          scale: state.scale,
+                                          baseSliver: const _ContentList(),
+                                          overlaySliver: const _ScalingList(),
+                                        );
+                                      } else {
+                                        if (context.bloc
+                                            .isCollectionCapabilityPermitted(
+                                              CollectionCapability.manualSort,
+                                            )) {
+                                          return const _EditContentList();
+                                        } else {
+                                          return const _UnmodifiableEditContentList();
+                                        }
+                                      }
+                                    },
+                                  ),
+                                  const SliverSafeBottom(),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -552,6 +600,75 @@ class _ThemedBodyState extends State<_ThemedBody>
         ),
       ),
     );
+  }
+
+  /// Build the date navigation inputs (index, visibility, content offset of
+  /// the navigable content) from the current state and viewport
+  ({DateNavIndex? index, bool visible, double preContentExtent}) _buildDateNav(
+    BuildContext context,
+    _State state,
+    double viewWidth,
+    double viewHeight,
+  ) {
+    final sort = state.collection.itemSort;
+    final isDateSort =
+        sort == CollectionItemSort.dateDescending ||
+        sort == CollectionItemSort.dateAscending;
+    if (!isDateSort || state.isEditMode) {
+      return (index: null, visible: false, preContentExtent: 0);
+    }
+    final geometry = DateNavGeometry.flat(
+      viewWidth: viewWidth,
+      maxCrossAxisExtent: photo_list_util
+          .getThumbSize(state.zoom)
+          .toDouble(),
+      dateHeight: context.bloc.dateHeight,
+    );
+    final hasDateRows = context.bloc.prefController.pref
+        .isAlbumBrowserShowDateOr();
+    final items = <DateNavFlatItem>[];
+    var hasDated = false;
+    for (final e in state.transformedItems) {
+      if (e is _FileItem) {
+        items.add(
+          DateNavFlatItem(
+            date: e.file.fdDateTime.toLocal().toDate(),
+            height: geometry.itemSize,
+          ),
+        );
+        hasDated = true;
+      } else if (e is _DateItem) {
+        items.add(
+          DateNavFlatItem(date: e.date, height: e.height, isDateRow: true),
+        );
+        hasDated = true;
+      } else {
+        // dirs, labels, maps, ...: extent tiles without a date
+        items.add(
+          DateNavFlatItem(height: e.staggeredTile.mainAxisExtent ?? 0),
+        );
+      }
+    }
+    final index = DateNavIndex.buildFlat(
+      items: items,
+      hasDateRows: hasDateRows,
+      geometry: geometry,
+    );
+    // the cover slot keeps the full cover height even when there is no
+    // cover or the cover failed to load (the cover widget reserves it and
+    // shows a colored placeholder), plus the loading progress row
+    final preContentExtent = dateNavPreContentExtent(
+      screenHeight: MediaQuery.sizeOf(context).height,
+      viewPaddingTop: MediaQuery.paddingOf(context).top,
+    );
+    final visible = dateNavVisible(
+      isDateSort: isDateSort,
+      isEditing: state.isEditMode,
+      hasData: hasDated,
+      contentLogicalHeight: index.totalHeight,
+      viewLogicalHeight: viewHeight,
+    );
+    return (index: index, visible: visible, preContentExtent: preContentExtent);
   }
 
   void _onPointerMove(BuildContext context, PointerMoveEvent event) {
@@ -660,6 +777,7 @@ class _ThemedBodyState extends State<_ThemedBody>
 
   late final _bloc = context.bloc;
   final _scrollController = ScrollController();
+
   bool? _isDragScrollingDown;
   var _finger = 0;
 }
