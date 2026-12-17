@@ -363,7 +363,12 @@
     "errorServerError",
     "errorAlbumDowngrade",
     "errorNoStoragePermission",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "cs": [
@@ -459,7 +464,12 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorOffline",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "de": [
@@ -566,7 +576,12 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "el": [
@@ -816,7 +831,12 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorOffline",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "es": [
@@ -912,7 +932,12 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorOffline",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "fi": [
@@ -1058,7 +1083,12 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorOffline",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "fr": [
@@ -1154,7 +1184,12 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorOffline",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "it": [
@@ -1305,7 +1340,20 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorOffline",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
+  ],
+
+  "ja": [
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "nl": [
@@ -1784,7 +1832,12 @@
     "errorServerError",
     "errorAlbumDowngrade",
     "errorNoStoragePermission",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "pl": [
@@ -1934,7 +1987,12 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorOffline",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "pt": [
@@ -2098,7 +2156,12 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorOffline",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "ru": [
@@ -2340,7 +2403,12 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorOffline",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "tr": [
@@ -2369,7 +2437,12 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
-    "errorOffline"
+    "errorOffline",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "uk": [
@@ -2398,7 +2471,12 @@
     "selectionModePreviewGuide",
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
-    "errorOffline"
+    "errorOffline",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "zh": [
@@ -2575,7 +2653,12 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorOffline",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ],
 
   "zh_Hant": [
@@ -2752,6 +2835,11 @@
     "placeSortOptionPhotoCount",
     "placeSortOptionName",
     "errorOffline",
-    "errorServerNoCert"
+    "errorServerNoCert",
+    "goToDateTooltip",
+    "goToDateTitle",
+    "goToDateSelectYear",
+    "goToDateSelectMonth",
+    "goToDatePhotosCount"
   ]
 }

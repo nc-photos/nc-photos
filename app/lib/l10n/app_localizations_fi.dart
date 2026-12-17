@@ -11,6 +11,18 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get appTitle => 'Photos';
+  @override
+  String get goToDateTooltip => 'Go to date';
+  @override
+  String get goToDateTitle => 'Go to date';
+  @override
+  String get goToDateSelectYear => 'Select year';
+  @override
+  String get goToDateSelectMonth => 'Select month';
+  @override
+  String goToDatePhotosCount(int count) {
+    return '$count photos';
+  }
 
   @override
   String get translator => 'pHamala';

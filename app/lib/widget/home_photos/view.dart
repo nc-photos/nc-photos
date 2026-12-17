@@ -291,7 +291,10 @@ class _VideoPreviewHintDialog extends StatelessWidget {
 }
 
 class _DateBar extends StatelessWidget {
-  const _DateBar();
+  const _DateBar({this.onTap});
+
+  /// Called when the user taps the date pill; opens the date picker
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -325,21 +328,25 @@ class _DateBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(32),
             child: BackdropFilter(
               filter: Theme.of(context).appBarBlurFilter,
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(32),
-                  color: Theme.of(context).colorScheme.primaryContainer
-                      .withValues(alpha: .75),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: Text(
-                  text,
-                  style: Theme.of(context).textStyleColored(
-                    (textTheme) => textTheme.titleMedium,
-                    (colorScheme) => colorScheme.onPrimaryContainer,
+              child: GestureDetector(
+                onTap: onTap,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(32),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primaryContainer.withValues(alpha: .75),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    text,
+                    style: Theme.of(context).textStyleColored(
+                      (textTheme) => textTheme.titleMedium,
+                      (colorScheme) => colorScheme.onPrimaryContainer,
+                    ),
                   ),
                 ),
               ),

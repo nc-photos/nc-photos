@@ -11,6 +11,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appTitle => 'Фото';
+  @override
+  String get goToDateTooltip => 'Перейти к дате';
+  @override
+  String get goToDateTitle => 'Перейти к дате';
+  @override
+  String get goToDateSelectYear => 'Выберите год';
+  @override
+  String get goToDateSelectMonth => 'Выберите месяц';
+  @override
+  String goToDatePhotosCount(int count) {
+    return '$count фото';
+  }
 
   @override
   String get translator => 'kvasenok\nmeixnt & eriane\nRandomRoot';

@@ -5,8 +5,7 @@ import 'dart:math';
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:copy_with/copy_with.dart';
-import 'package:draggable_scrollbar/draggable_scrollbar.dart';
-import 'package:flutter/foundation.dart' hide mergeSort;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -53,6 +52,9 @@ import 'package:nc_photos/use_case/any_file/download_any_file.dart';
 import 'package:nc_photos/use_case/any_file/upload_any_file.dart';
 import 'package:nc_photos/widget/collection_browser/collection_browser.dart';
 import 'package:nc_photos/widget/collection_picker/collection_picker.dart';
+import 'package:nc_photos/widget/date_navigation/date_nav_index.dart';
+import 'package:nc_photos/widget/date_navigation/date_nav_minimap.dart';
+import 'package:nc_photos/widget/date_navigation/date_nav_scrollbar.dart';
 import 'package:nc_photos/widget/double_tap_exit_container/double_tap_exit_container.dart';
 import 'package:nc_photos/widget/finger_listener.dart';
 import 'package:nc_photos/widget/home_app_bar.dart';
@@ -82,8 +84,6 @@ part 'app_bar.dart';
 part 'bloc.dart';
 part 'delete_dialog.dart';
 part 'home_photos.g.dart';
-part 'layout_summarizer.dart';
-part 'minimap_view.dart';
 part 'state_event.dart';
 part 'type.dart';
 part 'view.dart';
@@ -460,26 +460,28 @@ class _BodyState extends State<_Body> {
                       (current.isEnableMemoryCollection &&
                           current.memoryCollections.isNotEmpty),
               builder: (context, state) {
+                final hasMemoryCollection =
+                    state.isEnableMemoryCollection &&
+                    state.memoryCollections.isNotEmpty;
                 final scrollExtent = _getScrollViewExtent(
                   context: context,
-                  hasMemoryCollection:
-                      state.isEnableMemoryCollection &&
-                      state.memoryCollections.isNotEmpty,
+                  hasMemoryCollection: hasMemoryCollection,
                 );
                 return Stack(
                   children: [
-                    DraggableScrollbar.semicircle(
+                    DateNavScrollbar(
                       controller: _scrollController,
+                      index: context.bloc.dateNavIndex,
+                      visible: scrollExtent != null && scrollExtent > 0,
+                      preContentExtent:
+                          _getAppBarExtent(context) +
+                          (hasMemoryCollection
+                              ? _MemoryCollectionItemView.height
+                              : 0),
                       overrideMaxScrollExtent: scrollExtent,
                       // status bar + app bar
                       topOffset: _getAppBarExtent(context),
                       bottomOffset: MediaQuery.paddingOf(context).bottom,
-                      onDragBegin: () {
-                        context.addEvent(const _SetIsDragging(true));
-                      },
-                      onDragEnd: () {
-                        context.addEvent(const _SetIsDragging(false));
-                      },
                       labelPadding: const EdgeInsets.symmetric(horizontal: 40),
                       backgroundColor: Theme.of(context)
                           .colorScheme
@@ -494,6 +496,12 @@ class _BodyState extends State<_Body> {
                       },
                       onScrollEnd: () {
                         context.bloc.add(const _EndScrolling());
+                      },
+                      onDragBegin: () {
+                        context.addEvent(const _SetIsDragging(true));
+                      },
+                      onDragEnd: () {
+                        context.addEvent(const _SetIsDragging(false));
                       },
                       child: ScrollConfiguration(
                         behavior: ScrollConfiguration.of(context)
@@ -568,7 +576,9 @@ class _BodyState extends State<_Body> {
                                   ],
                                 ),
                               ),
-                              const _DateBar(),
+                              _DateBar(
+                                onTap: () => _openDatePicker(context),
+                              ),
                               _BlocSelector<bool>(
                                 selector: (state) => state.isScrolling,
                                 builder: (context, isScrolling) =>
@@ -576,7 +586,7 @@ class _BodyState extends State<_Body> {
                                       opacity: isScrolling ? 1 : 0,
                                       duration: k.animationDurationNormal,
                                       curve: Curves.fastOutSlowIn,
-                                      child: const _MinimapBackground(),
+                                      child: const DateNavMinimapBackground(),
                                     ),
                               ),
                             ],
@@ -590,7 +600,33 @@ class _BodyState extends State<_Body> {
                         opacity: isScrolling ? 1 : 0,
                         duration: k.animationDurationNormal,
                         curve: Curves.fastOutSlowIn,
-                        child: const _MinimapPadding(child: _MinimapView()),
+                        child: DateNavMinimapPadding(
+                          child: _BlocBuilder(
+                            buildWhen: (previous, current) =>
+                                previous.minimapItems !=
+                                    current.minimapItems ||
+                                previous.minimapYRatio !=
+                                    current.minimapYRatio ||
+                                previous.viewHeight != current.viewHeight ||
+                                previous.viewOverlayPadding !=
+                                    current.viewOverlayPadding,
+                            builder: (context, state) => DateNavMinimap(
+                              months: (state.minimapItems ?? const [])
+                                  .map(
+                                    (e) => (
+                                      year: e.date.year,
+                                      month: e.date.month,
+                                      logicalY: e.logicalY,
+                                      logicalHeight: e.logicalHeight,
+                                    ),
+                                  )
+                                  .toList(),
+                              yRatio: state.minimapYRatio,
+                              viewHeight: state.viewHeight ?? 0,
+                              viewOverlayPadding: state.viewOverlayPadding ?? 0,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     Align(
@@ -611,6 +647,26 @@ class _BodyState extends State<_Body> {
 
   void _onBackToTop(HomePhotos2BackToTopEvent ev) {
     _scrollController.jumpTo(0);
+  }
+
+  /// Open the date picker (thumb tap, date bar tap) and jump to the picked
+  /// month
+  Future<void> _openDatePicker(BuildContext context) async {
+    final index = context.bloc.dateNavIndex;
+    if (index == null || index.isEmpty) {
+      return;
+    }
+    final hasMemoryCollection =
+        context.state.isEnableMemoryCollection &&
+        context.state.memoryCollections.isNotEmpty;
+    await showDateNavPicker(
+      context: context,
+      controller: _scrollController,
+      index: index,
+      preContentExtent:
+          _getAppBarExtent(context) +
+          (hasMemoryCollection ? _MemoryCollectionItemView.height : 0),
+    );
   }
 
   void _onScroll() {

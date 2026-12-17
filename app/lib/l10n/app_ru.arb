@@ -1397,4 +1397,11 @@
 			}
 		}
 	}
+,
+	"goToDateTooltip": "Перейти к дате",
+	"goToDateTitle": "Перейти к дате",
+	"goToDateSelectYear": "Выберите год",
+	"goToDateSelectMonth": "Выберите месяц",
+	"goToDatePhotosCount": "{count} фото",
+	"@goToDatePhotosCount": {"placeholders": {"count": {"type": "int"}}}
 }

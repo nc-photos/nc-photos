@@ -136,6 +136,31 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photos'**
   String get appTitle;
+  /// Tooltip for the button that opens the date-jump picker
+  ///
+  /// In en, this message translates to:
+  /// **'Go to date'**
+  String get goToDateTooltip;
+  /// Title of the date-jump dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Go to date'**
+  String get goToDateTitle;
+  /// Hint label shown above the year list in the date-jump dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Select year'**
+  String get goToDateSelectYear;
+  /// Hint label shown above the month list in the date-jump dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Select month'**
+  String get goToDateSelectMonth;
+  /// Number of photos in a given month, shown next to the month name in the date-jump dialog
+  ///
+  /// In en, this message translates to:
+  /// **'{count} photos'**
+  String goToDatePhotosCount(int count);
 
   /// Name of the translator(s) for this language
   ///

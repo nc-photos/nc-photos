@@ -1719,5 +1719,15 @@
 	"errorServerNoCert": "Server certificate not found. Try HTTP instead?",
 	"@errorServerNoCert": {
 		"description": "No cert to establish HTTPS connection"
-	}
+	},
+	"goToDateTooltip": "Go to date",
+	"@goToDateTooltip": {"description": "Tooltip for the button that opens the date-jump picker"},
+	"goToDateTitle": "Go to date",
+	"@goToDateTitle": {"description": "Title of the date-jump dialog"},
+	"goToDateSelectYear": "Select year",
+	"@goToDateSelectYear": {"description": "Hint label shown above the year list in the date-jump dialog"},
+	"goToDateSelectMonth": "Select month",
+	"@goToDateSelectMonth": {"description": "Hint label shown above the month list in the date-jump dialog"},
+	"goToDatePhotosCount": "{count} photos",
+	"@goToDatePhotosCount": {"description": "Number of photos in a given month, shown next to the month name in the date-jump dialog", "placeholders": {"count": {"type": "int"}}}
 }
