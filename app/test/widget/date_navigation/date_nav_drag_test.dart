@@ -1,5 +1,5 @@
-// Tests for card #5955-1 rework: real thumb dragging (a pointer gesture, not
-// a direct jumpTo) on all four date-navigation screens.
+// Tests for real thumb dragging (a pointer gesture, not a direct jumpTo) on
+// all four date-navigation screens.
 //
 // The thumb label must name the month actually under the thumb, and the
 // scroll offset must equal the thumb's track position mapped through the

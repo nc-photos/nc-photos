@@ -1719,8 +1719,7 @@
 	"errorServerNoCert": "Server certificate not found. Try HTTP instead?",
 	"@errorServerNoCert": {
 		"description": "No cert to establish HTTPS connection"
-	}
-,
+	},
 	"goToDateTooltip": "Go to date",
 	"@goToDateTooltip": {"description": "Tooltip for the button that opens the date-jump picker"},
 	"goToDateTitle": "Go to date",
